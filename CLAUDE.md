@@ -1,6 +1,6 @@
 # Folia — notes for working on this repo
 
-Folia keeps the history (notes + photos) of the people a business serves, on a shared
+Folia keeps the history (sessions: services, observations, photos) of the people a business serves, on a shared
 Android tablet/phone. First client: an aesthetics clinic, but nothing may assume "clinic".
 
 **Read `docs/PRODUCT.md` before building a feature** — it has the approved screens, data
@@ -10,7 +10,7 @@ model, photo/backup design and security decisions.
 - **Business-agnostic.** Never hard-code "patient"/"paciente" in UI. Use `LocalTerms`
   (`ui/theme/Terms.kt`), driven by the business profile's `Terminology`.
 - **Bilingual UI (en + es).** Every user-facing string goes in `res/values/strings.xml` AND
-  `res/values-es/strings.xml`. Text typed by staff (names, notes) is stored and shown exactly
+  `res/values-es/strings.xml`. Text typed by staff (names, observations, services) is stored and shown exactly
   as typed — never translated.
 - **Everything stays on the device, encrypted.** Room + SQLCipher; the DB passphrase is wrapped
   by an Android Keystore key (`data/security/DatabaseKeyProvider.kt`). OS backup is disabled;
@@ -36,13 +36,19 @@ model, photo/backup design and security decisions.
 ## Roadmap
 1. ✅ Project, encryption, business profile, employees, picker/lock, settings
 2. ✅ People (CRUD, search, profile); custom profile fields: tables only, editor UI later.
-3. ✅ Notes + timeline. New notes autosave as the author's DRAFT (only they see/resume it, also
-   after a lock); saved notes are FINAL. Edits of saved notes apply on Save.
+3. ✅ Sessions + timeline (first built as "notes", see 5b). New sessions autosave as the author's
+   DRAFT (only they see/resume it, also after a lock); saved sessions are FINAL. Edits of saved
+   sessions apply on Save.
 4. ✅ CameraX capture + system photo picker, encrypted photo store (`data/photos/PhotoStore.kt`,
-   Tink streaming AEAD, keyset wrapped by a Keystore key), photos on notes, optional profile
+   Tink streaming AEAD, keyset wrapped by a Keystore key), photos on sessions, optional profile
    photo for employees and people.
-5. ✅ (basic) Gallery tab: photos by month, viewer links to the note.
-   Still to do: purge job for soft-deleted people/notes (delete their photo files).
+5. ✅ (basic) Gallery tab: photos by month, viewer links to the session.
+   Still to do: purge job for soft-deleted people/sessions (delete their photo files).
+5b. ✅ Notes → **Sessions** (spec in `docs/PRODUCT.md`): service catalog in Settings, services +
+   observations + follow-up date per session, Before/After on photos, gallery filter by
+   service, pinned remark on the profile. Code type `ServiceSession` (never collide with
+   `SessionManager`). DB v4, manual `MIGRATION_3_4` (`data/db/Migrations.kt`) turns each old
+   note into a session. The word "note" survives only in that migration and old schemas.
 6. Encrypted backup/restore file (password-wrapped keys), then optional PINs/roles
 
 ## Building

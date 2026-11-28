@@ -1,10 +1,10 @@
 # Folia
 
-Keep the history of the people you serve — notes and photos on a timeline — on a shared
+Keep the history of the people you serve — sessions with services, observations and photos on a timeline — on a shared
 Android device. Built for any business that tracks client history (clinics, studios, gyms,
 schools); each installation is themed and worded for its business.
 
-**Status:** proof of concept, phases 1–4.
+**Status:** proof of concept, phases 1–5.
 
 ## What works now
 - Encrypted on-device storage (SQLCipher, key protected by the Android Keystore)
@@ -16,8 +16,12 @@ schools); each installation is themed and worded for its business.
 - Screenshots and recent-apps previews blocked; OS backups disabled
 - People: list with search by name or ID (accent-insensitive), new/edit form with required and
   optional fields, profile with computed age, allergies and emergency contact; delete with undo
-- Notes timeline per person with photos (in-app camera or system photo picker), drafts that
-  survive the auto-lock, gallery by month; photos encrypted on the device
+- Sessions timeline per person: services picked from the business's own catalog (or a one-off),
+  observations, follow-up date, photos marked before/after (in-app camera or system photo
+  picker); drafts that survive the auto-lock; gallery by month with a filter by service;
+  photos encrypted on the device
+- Service catalog in Settings: add, rename, reorder, deactivate
+- Pinned remark on a person's profile
 - Optional profile photos for employees and people
 
 ## Build

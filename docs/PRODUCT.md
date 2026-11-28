@@ -6,7 +6,8 @@ planning sessions with the client; change them only on purpose.
 ## The product
 A shared Android device (usually a tablet) at a business. Staff unlock the device, open
 Folia, pick themselves from the employee picker, and manage the people the business serves:
-a profile ("head data") plus a history — a timeline of notes, each with optional photos.
+a profile ("head data") plus a history — a timeline of **sessions** (what was done, by whom,
+what was observed, photos).
 First client is an aesthetics clinic; the app must work for any business (clinic, studio,
 gym, school, vet), so wording, fields and look come from the **business profile**.
 
@@ -22,7 +23,7 @@ Phone layout first; tablets use the same screens with adaptive grids.
 2. **Manage employees** — list (active first, then "Inactive"), tap to edit in a bottom
    sheet: name, role/title (free text, optional), avatar color, active switch.
 3. **People list** (home) — title = terminology plural; search by name or ID; rows with
-   initials avatar, name, "F · 34 y · ID 1029", last updated, number of notes; extended FAB
+   initials avatar, name, "F · 34 y · ID 1029", last updated, number of sessions; extended FAB
    "New <person>". Top bar: current employee avatar + lock icon (tap = lock), overflow menu
    (Employees, Settings).
 4. **New / edit person** — required: first name, last name, gender (Female/Male/Other
@@ -32,15 +33,25 @@ Phone layout first; tablets use the same screens with adaptive grids.
    fields only; the rest can be added later". Same form pre-filled for editing.
 5. **Person profile** — header (avatar, name, "F · 34 y · ID") + tabs **Profile | Timeline |
    Gallery**. Profile tab: key/value card, allergies chips (red-ish), emergency contact,
-   "Created … · Last edited …". FAB "New note". Edit (pencil) and overflow (delete) in app bar.
-6. **Timeline** — vertical line with dots; each note card: date · time, author, title, body,
-   row of photo thumbnails. Newest first. Camera FAB opens New note.
-7. **New / edit note** — date + time (default now), title, body (multi-line), photos strip
-   with remove buttons, two big buttons "Take photo" (in-app CameraX) and "Pick image"
-   (system photo picker). Shows "by <current employee>". Hint: notes are saved exactly as typed.
-8. **Gallery** — all photos of the person grouped by month, 3-column grid; tapping opens the
-   photo with a bar linking to its note.
-9. **Settings** — business name, theme preset, terminology, language, auto-lock minutes.
+   "Created … · Last edited …", a line "Last session: <services> · <date>" and an optional
+   pinned remark (one free-text line, e.g. "prefers afternoons"). FAB "New session". Edit (pencil) and overflow (delete) in app bar.
+6. **Timeline** — vertical line with dots; each session card: date · time, attended by,
+   service chips as the heading, observations, photo thumbnails (with Before/After badge),
+   "Follow-up: <date>" when set. Newest first. Camera FAB opens New session.
+7. **New / edit session** — date + time (default now); **services**: chips picked from the
+   business catalog, plus "Other…" for a one-off free-text service (at least one service or
+   some observations required to save; photos alone keep a draft but can't be saved); **observations** (multi-line, saved exactly as typed);
+   photos strip with remove buttons, each photo has a **Before / After** toggle (unset by
+   default, one tap to set);
+   optional **follow-up date** (quick chips: 1 week, 15 days, 1 month, 3 months, pick date).
+   Buttons "Take photo" (in-app CameraX) and "Pick image" (system photo picker).
+   Shows "by <current employee>".
+8. **Gallery** — all photos of the person grouped by month, 3-column grid, filter chips by
+   service; tapping opens the photo with a bar linking to its session. Later: side-by-side
+   Before/After of the same service.
+9. **Settings** — business name, theme preset, terminology, language, auto-lock minutes,
+   **Services** (catalog editor: add, rename, reorder, deactivate — never delete, so old
+   sessions keep their label).
 
 Mockup palette (Clinic teal preset): primary #0F766E, primary container #E0F0EE, ink #14202B,
 muted #5B6670, ground #F6F7F9, outline #D5DAE0, allergy chip bg #FDECEA / text #9B1C1C.
@@ -56,9 +67,18 @@ All tables carry `created_at`, `updated_at`, `created_by`, `updated_by` (employe
 - `custom_fields` (per business): id, label, type (TEXT/NUMBER/DATE/CHOICE/BOOLEAN), options
   (JSON), position, active. `person_field_values`: person_id, field_id, value. Table now,
   editor UI later.
-- `notes`: id, person_id, occurred_at, title, body, author_id (= created_by), deleted_at.
-- `photos`: id, note_id, person_id, file_name, taken_at, width, height, taken_by.
-- Deleting a person cascades to notes and photos (after a confirm dialog + undo snackbar).
+- `services` (per business catalog): id, name (as typed, not translated), position, active.
+- `sessions` (was `notes`): id, person_id, occurred_at, observations (was `body`),
+  follow_up_on (epoch day, nullable), status (DRAFT/FINAL), author_id (= created_by),
+  deleted_at.
+- `session_services`: session_id, service_id (nullable), custom_name (nullable, for "Other…"),
+  position. Exactly one of service_id / custom_name is set.
+- `photos`: id, session_id, person_id, file_name, taken_at, width, height, taken_by,
+  stage (NONE/BEFORE/AFTER).
+- `people.pinned_remark` (nullable text).
+- Migration from notes: each note becomes a session; a non-blank title becomes a
+  `custom_name` service; body → observations; photos keep their files, stage NONE.
+- Deleting a person cascades to sessions and photos (after a confirm dialog + undo snackbar).
   Prefer soft delete with a purge job.
 - Age is always computed from birth_date, never stored.
 
@@ -73,8 +93,12 @@ All tables carry `created_at`, `updated_at`, `created_by`, `updated_by` (employe
 - Pick yourself → session starts; session is memory-only. Locks on: lock button, inactivity
   (business profile minutes), app to background. Lock = back to picker, unlocked nav graph
   discarded.
-- Unfinished note when the app locks: keep it as a draft owned by that employee; reopen only
-  for the same employee (phase 3).
+- Unfinished session record when the app locks: keep it as a draft owned by that employee;
+  reopen only for the same employee.
+- Naming: in the UI, **Session/Sesión** always means a person's visit. The employee's
+  logged-in period is never called a session in the UI ("unlocked", "in use"). In code the
+  domain type is `ServiceSession` (table `sessions`) so it never collides with
+  `SessionManager`.
 - Today: no PINs, everyone can manage everything. Later (client decision pending): optional
   4-digit PIN per employee (implement `EmployeeVerifier`, store salted hash in `pin_hash`) and
   role permissions (implement `AccessPolicy` using `access_level`).
