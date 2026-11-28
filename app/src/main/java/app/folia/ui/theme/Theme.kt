@@ -92,6 +92,8 @@ private fun Brand.toColorScheme(): ColorScheme = lightColorScheme(
     surfaceContainerHighest = surface,
     outline = outline,
     outlineVariant = outline,
+    // Snackbar action text sits on the dark inverse surface; keep it on-brand.
+    inversePrimary = primaryContainer,
 )
 
 private val FoliaTypography = Typography().run {
