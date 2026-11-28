@@ -2,6 +2,7 @@ package app.folia.data.db
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -53,4 +54,79 @@ data class ActivityLogEntity(
     @ColumnInfo(name = "entity_type") val entityType: String,
     @ColumnInfo(name = "entity_id") val entityId: Long?,
     val details: String? = null,
+)
+
+/**
+ * Someone the business serves. [birthDate] is an epoch day; age is never stored.
+ * Deleting sets [deletedAt] (a soft delete, so it can be undone).
+ */
+@Entity(
+    tableName = "people",
+    indices = [Index("deleted_at"), Index("id_number")],
+)
+data class PersonEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "first_name") val firstName: String,
+    @ColumnInfo(name = "last_name") val lastName: String,
+    /** [app.folia.core.model.Gender] name. */
+    val gender: String,
+    @ColumnInfo(name = "birth_date") val birthDate: Long,
+    @ColumnInfo(name = "id_type") val idType: String?,
+    @ColumnInfo(name = "id_number") val idNumber: String,
+    val phone: String?,
+    @ColumnInfo(name = "blood_type") val bloodType: String?,
+    /** JSON list of strings (see [Converters]). */
+    val allergies: List<String>,
+    @ColumnInfo(name = "emergency_name") val emergencyName: String?,
+    @ColumnInfo(name = "emergency_phone") val emergencyPhone: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
+)
+
+/**
+ * A business-defined profile field (e.g. "Skin type"). Table only for now; the editor UI
+ * comes later. [type] is TEXT / NUMBER / DATE / CHOICE / BOOLEAN; [options] is a JSON list
+ * for CHOICE.
+ */
+@Entity(tableName = "custom_fields", indices = [Index("position")])
+data class CustomFieldEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val label: String,
+    val type: String,
+    val options: String? = null,
+    val position: Int,
+    val active: Boolean = true,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
+)
+
+/** One person's value for one [CustomFieldEntity], stored as text. */
+@Entity(
+    tableName = "person_field_values",
+    primaryKeys = ["person_id", "field_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = PersonEntity::class, parentColumns = ["id"], childColumns = ["person_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = CustomFieldEntity::class, parentColumns = ["id"], childColumns = ["field_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("field_id")],
+)
+data class PersonFieldValueEntity(
+    @ColumnInfo(name = "person_id") val personId: Long,
+    @ColumnInfo(name = "field_id") val fieldId: Long,
+    val value: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
 )

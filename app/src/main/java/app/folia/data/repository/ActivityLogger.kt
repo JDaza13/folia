@@ -25,10 +25,11 @@ class ActivityLogger @Inject constructor(
         )
     }
 
-    enum class Action { CREATE, UPDATE, DEACTIVATE, REACTIVATE, DELETE, SESSION_START }
+    enum class Action { CREATE, UPDATE, DEACTIVATE, REACTIVATE, DELETE, RESTORE, SESSION_START }
 
     object Entity {
         const val EMPLOYEE = "employee"
         const val BUSINESS_PROFILE = "business_profile"
+        const val PERSON = "person"
     }
 }
