@@ -178,5 +178,6 @@
     <string name="photo_shutter">Tomar la foto</string>
     <string name="photo_camera_unavailable">La cámara no está disponible.</string>
     <string name="photo_view_note">Ver nota</string>
+    <string name="photo_open">Ver foto</string>
     <string name="photo_gallery_empty">Aún no hay fotos.</string>
 </resources>

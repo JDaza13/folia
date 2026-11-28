@@ -387,6 +387,7 @@ fun NoteEditScreen(onClose: () -> Unit, vm: NoteEditViewModel = hiltViewModel())
                                     p.fileName,
                                     Modifier.size(112.dp).clip(RoundedCornerShape(12.dp)).clickable { viewing = p.fileName },
                                     maxEdge = 360,
+                                    contentDescription = stringResource(R.string.photo_open),
                                 )
                                 IconButton(
                                     onClick = { vm.removePhoto(p) },

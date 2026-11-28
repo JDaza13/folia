@@ -150,6 +150,7 @@ private fun NoteCard(
                             p.fileName,
                             Modifier.size(88.dp).clip(RoundedCornerShape(10.dp)).clickable { onPhoto(p) },
                             maxEdge = 300,
+                            contentDescription = stringResource(R.string.photo_open),
                         )
                     }
                 }
@@ -199,6 +200,7 @@ fun Gallery(photos: List<Photo>, notes: List<Note>, onOpenNote: (Long) -> Unit, 
                     p.fileName,
                     Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewing = p },
                     maxEdge = 400,
+                    contentDescription = stringResource(R.string.photo_open),
                 )
             }
         }

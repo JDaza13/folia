@@ -183,5 +183,6 @@
     <string name="photo_shutter">Take the picture</string>
     <string name="photo_camera_unavailable">The camera isn’t available.</string>
     <string name="photo_view_note">View note</string>
+    <string name="photo_open">Open photo</string>
     <string name="photo_gallery_empty">No photos yet.</string>
 </resources>
