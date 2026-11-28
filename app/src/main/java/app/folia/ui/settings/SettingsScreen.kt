@@ -34,7 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -90,7 +90,7 @@ class SettingsViewModel @Inject constructor(
 fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val profile by vm.profile.collectAsStateWithLifecycle()
     val loaded = profile ?: return
-    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
 
     // The name is saved when the field loses focus, on "done", or when leaving the screen.
     var name by rememberSaveable { mutableStateOf(loaded.name) }
@@ -125,7 +125,9 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
                 supportingText = { Text(stringResource(R.string.settings_business_name_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                // Save and hide the keyboard, but keep focus: clearing focus here moved it to the
+                // Back button, and a hardware keyboard's Enter key-up then "clicked" it.
+                keyboardActions = KeyboardActions(onDone = { vm.setName(name); keyboard?.hide() }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { if (!it.isFocused) vm.setName(name) },
