@@ -3,6 +3,9 @@
 Folia keeps the history (notes + photos) of the people a business serves, on a shared
 Android tablet/phone. First client: an aesthetics clinic, but nothing may assume "clinic".
 
+**Read `docs/PRODUCT.md` before building a feature** — it has the approved screens, data
+model, photo/backup design and security decisions.
+
 ## Hard rules
 - **Business-agnostic.** Never hard-code "patient"/"paciente" in UI. Use `LocalTerms`
   (`ui/theme/Terms.kt`), driven by the business profile's `Terminology`.
@@ -40,5 +43,15 @@ Android tablet/phone. First client: an aesthetics clinic, but nothing may assume
 
 ## Building
 Open in Android Studio (Ladybug or newer), JDK 17+, `./gradlew assembleDebug`.
+Run unit tests with `./gradlew testDebugUnitTest`.
 Room schemas are exported to `app/schemas/` — commit them; write a migration for every
 version bump.
+
+Phase 1 was written without being able to compile (no Android SDK where it was authored).
+If something fails to build, fix the code rather than downgrading the architecture, and
+keep dependency versions in `gradle/libs.versions.toml`.
+
+## Workflow
+- Small commits per feature; build (`assembleDebug`) and run unit tests before committing.
+- Verify UI changes on an emulator or device (install with `./gradlew installDebug`).
+- New screens follow the mockup specs in `docs/PRODUCT.md`.

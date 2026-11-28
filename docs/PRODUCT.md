@@ -1,0 +1,99 @@
+# Folia — product decisions and specs
+
+Context for anyone (human or AI) continuing the work. Decisions here came from the
+planning sessions with the client; change them only on purpose.
+
+## The product
+A shared Android device (usually a tablet) at a business. Staff unlock the device, open
+Folia, pick themselves from the employee picker, and manage the people the business serves:
+a profile ("head data") plus a history — a timeline of notes, each with optional photos.
+First client is an aesthetics clinic; the app must work for any business (clinic, studio,
+gym, school, vet), so wording, fields and look come from the **business profile**.
+
+Name: **Folia** is the project/code name. The visible name is per business (business
+profile name). Before a public Play Store release, the product name needs a trademark check
+("Folia: Chronic Symptom Tracker" exists on Google Play).
+
+## Screens (from the approved mockups)
+Phone layout first; tablets use the same screens with adaptive grids.
+
+1. **Employee picker = lock screen** — "Who's using the device?", grid of big name tiles
+   (avatar initials + color, name, role). Link "Manage employees". Language chips.
+2. **Manage employees** — list (active first, then "Inactive"), tap to edit in a bottom
+   sheet: name, role/title (free text, optional), avatar color, active switch.
+3. **People list** (home) — title = terminology plural; search by name or ID; rows with
+   initials avatar, name, "F · 34 y · ID 1029", last updated, number of notes; extended FAB
+   "New <person>". Top bar: current employee avatar + lock icon (tap = lock), overflow menu
+   (Employees, Settings).
+4. **New / edit person** — required: first name, last name, gender (Female/Male/Other
+   segmented buttons), date of birth (date picker; age shown read-only, computed), ID number.
+   Optional: ID type (CC, TI, CE, Passport — make the list configurable later), phone, blood
+   type, allergies (chips with add/remove), emergency contact name + phone. Footer: "Required
+   fields only; the rest can be added later". Same form pre-filled for editing.
+5. **Person profile** — header (avatar, name, "F · 34 y · ID") + tabs **Profile | Timeline |
+   Gallery**. Profile tab: key/value card, allergies chips (red-ish), emergency contact,
+   "Created … · Last edited …". FAB "New note". Edit (pencil) and overflow (delete) in app bar.
+6. **Timeline** — vertical line with dots; each note card: date · time, author, title, body,
+   row of photo thumbnails. Newest first. Camera FAB opens New note.
+7. **New / edit note** — date + time (default now), title, body (multi-line), photos strip
+   with remove buttons, two big buttons "Take photo" (in-app CameraX) and "Pick image"
+   (system photo picker). Shows "by <current employee>". Hint: notes are saved exactly as typed.
+8. **Gallery** — all photos of the person grouped by month, 3-column grid; tapping opens the
+   photo with a bar linking to its note.
+9. **Settings** — business name, theme preset, terminology, language, auto-lock minutes.
+
+Mockup palette (Clinic teal preset): primary #0F766E, primary container #E0F0EE, ink #14202B,
+muted #5B6670, ground #F6F7F9, outline #D5DAE0, allergy chip bg #FDECEA / text #9B1C1C.
+Mockups used IBM Plex Sans; the app currently uses the system font (bundling fonts per
+business profile is a later item).
+
+## Data model (planned beyond phase 1)
+All tables carry `created_at`, `updated_at`, `created_by`, `updated_by` (employee ids).
+
+- `people`: id, first_name, last_name, gender (FEMALE/MALE/OTHER), birth_date (epoch day),
+  id_type, id_number, phone, blood_type, allergies (JSON list), emergency_name,
+  emergency_phone, deleted_at (soft delete).
+- `custom_fields` (per business): id, label, type (TEXT/NUMBER/DATE/CHOICE/BOOLEAN), options
+  (JSON), position, active. `person_field_values`: person_id, field_id, value. Table now,
+  editor UI later.
+- `notes`: id, person_id, occurred_at, title, body, author_id (= created_by), deleted_at.
+- `photos`: id, note_id, person_id, file_name, taken_at, width, height, taken_by.
+- Deleting a person cascades to notes and photos (after a confirm dialog + undo snackbar).
+  Prefer soft delete with a purge job.
+- Age is always computed from birth_date, never stored.
+
+## Photos
+- Captured in-app with CameraX so images never land in the public gallery.
+- Downscale to ~2000 px long edge, JPEG ~85 (≈0.5–1 MB) for manageable backups.
+- Stored under `filesDir/photos/`, encrypted (Tink streaming AEAD, keyset wrapped by a
+  Keystore key, same pattern as `DatabaseKeyProvider`). Decrypt to memory for display.
+- System photo picker leaves the app: wrap in `SessionManager.withoutBackgroundLock { }`.
+
+## Employees, session, security
+- Pick yourself → session starts; session is memory-only. Locks on: lock button, inactivity
+  (business profile minutes), app to background. Lock = back to picker, unlocked nav graph
+  discarded.
+- Unfinished note when the app locks: keep it as a draft owned by that employee; reopen only
+  for the same employee (phase 3).
+- Today: no PINs, everyone can manage everything. Later (client decision pending): optional
+  4-digit PIN per employee (implement `EmployeeVerifier`, store salted hash in `pin_hash`) and
+  role permissions (implement `AccessPolicy` using `access_level`).
+
+## Backup (phase 6)
+OS backup can't work (Keystore keys never leave the device), so Folia exports its own file:
+encrypted DB file + encrypted photo files as-is + the DB passphrase and photo keyset wrapped
+with a key derived from a user-chosen backup password (Argon2id/scrypt → AES-GCM). Saved via
+the Storage Access Framework (USB, SD, Drive…). Restore re-wraps keys with the new device's
+Keystore. Optional nightly WorkManager export to a chosen folder. Forgotten password = backup
+unrecoverable; say so in the UI.
+
+## Theming / white-label
+- Now: in-app business profile (theme preset, terminology, name). Later: logo image, custom
+  seed color (generate scheme from seed), bundled font choice, export/import of the profile.
+- Later: Gradle product flavors to ship a separate branded app per client (own icon, name,
+  applicationId, preloaded profile).
+
+## Compliance note
+First client is in Colombia: clinical records rules (Resolución 1995 de 1999) and personal
+data protection (Ley 1581 de 2012) — retention and privacy expectations to validate with the
+client. Device-only storage makes backups important.
