@@ -36,10 +36,13 @@ model, photo/backup design and security decisions.
 ## Roadmap
 1. ✅ Project, encryption, business profile, employees, picker/lock, settings
 2. ✅ People (CRUD, search, profile); custom profile fields: tables only, editor UI later.
-   Deleted people are soft-deleted (undo); add a purge job with phase 3 (cascade to notes/photos).
-3. Notes + timeline
-4. CameraX capture, encrypted photo storage (Tink/Keystore), photos on notes
-5. Gallery
+3. ✅ Notes + timeline. New notes autosave as the author's DRAFT (only they see/resume it, also
+   after a lock); saved notes are FINAL. Edits of saved notes apply on Save.
+4. ✅ CameraX capture + system photo picker, encrypted photo store (`data/photos/PhotoStore.kt`,
+   Tink streaming AEAD, keyset wrapped by a Keystore key), photos on notes, optional profile
+   photo for employees and people.
+5. ✅ (basic) Gallery tab: photos by month, viewer links to the note.
+   Still to do: purge job for soft-deleted people/notes (delete their photo files).
 6. Encrypted backup/restore file (password-wrapped keys), then optional PINs/roles
 
 ## Building
