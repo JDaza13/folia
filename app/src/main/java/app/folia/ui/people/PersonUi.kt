@@ -21,7 +21,7 @@ import java.time.format.FormatStyle
 @Composable
 fun PersonAvatar(person: Person, size: Dp, modifier: Modifier = Modifier) =
     // Color follows the id, so a person keeps the same color everywhere.
-    InitialsAvatar(person.initials, person.id.toInt(), size, modifier)
+    InitialsAvatar(person.initials, person.id.toInt(), size, modifier, person.photoFile)
 
 @Composable
 fun genderLabel(gender: Gender): String = stringResource(

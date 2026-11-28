@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -24,6 +26,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,13 +59,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.folia.R
+import app.folia.core.model.Note
 import app.folia.core.model.Person
+import app.folia.core.model.Photo
 import app.folia.core.security.AccessPolicy
 import app.folia.core.security.Permission
 import app.folia.core.session.SessionManager
 import app.folia.data.repository.EmployeeRepository
+import app.folia.data.repository.NoteRepository
 import app.folia.data.repository.PersonRepository
 import app.folia.ui.common.SectionHeader
+import app.folia.ui.notes.Gallery
+import app.folia.ui.notes.Timeline
 import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -87,6 +96,7 @@ class PersonProfileViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val people: PersonRepository,
     employees: EmployeeRepository,
+    notes: NoteRepository,
     private val session: SessionManager,
     private val policy: AccessPolicy,
 ) : ViewModel() {
@@ -96,6 +106,11 @@ class PersonProfileViewModel @Inject constructor(
         if (p == null) ProfileState.Missing else ProfileState.Loaded(p, all.associate { it.id to it.name })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileState.Loading)
 
+    val timeline: StateFlow<List<Note>> = notes.observeTimeline(personId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val photos: StateFlow<List<Photo>> = notes.observePhotos(personId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     var deleting by mutableStateOf(false); private set
 
     private val _deleted = MutableSharedFlow<Long>(extraBufferCapacity = 1)
@@ -103,6 +118,7 @@ class PersonProfileViewModel @Inject constructor(
 
     fun canEdit() = policy.can(session.currentEmployee, Permission.EDIT_RECORDS)
     fun canDelete() = policy.can(session.currentEmployee, Permission.DELETE_RECORDS)
+    fun canCreate() = policy.can(session.currentEmployee, Permission.CREATE_RECORDS)
 
     fun delete() {
         if (deleting || !canDelete()) return
@@ -120,9 +136,13 @@ fun PersonProfileScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
     onDeleted: (Long) -> Unit,
+    onNewNote: (personId: Long, camera: Boolean) -> Unit,
+    onOpenNote: (personId: Long, noteId: Long) -> Unit,
     vm: PersonProfileViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val timeline by vm.timeline.collectAsStateWithLifecycle()
+    val photos by vm.photos.collectAsStateWithLifecycle()
     val terms = LocalTerms.current
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -163,6 +183,21 @@ fun PersonProfileScreen(
                 },
             )
         },
+        floatingActionButton = {
+            if (loaded != null && vm.canCreate()) {
+                if (tab == 0) {
+                    ExtendedFloatingActionButton(
+                        onClick = { onNewNote(vm.personId, false) },
+                        icon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
+                        text = { Text(stringResource(R.string.note_new)) },
+                    )
+                } else {
+                    FloatingActionButton(onClick = { onNewNote(vm.personId, true) }) {
+                        Icon(Icons.Filled.PhotoCamera, contentDescription = stringResource(R.string.note_new_with_photo))
+                    }
+                }
+            }
+        },
     ) { padding ->
         when (val s = state) {
             ProfileState.Loading -> Unit
@@ -186,9 +221,9 @@ fun PersonProfileScreen(
                         }
                     }
                     when (tab) {
-                        0 -> ProfileTab(s.person, s.employeeNames)
-                        1 -> ComingSoon(stringResource(R.string.person_timeline_soon))
-                        else -> ComingSoon(stringResource(R.string.person_gallery_soon))
+                        0 -> ProfileTab(s.person, s.employeeNames, timeline.count { !it.isDraft })
+                        1 -> Timeline(timeline, s.employeeNames, onOpenNote = { onOpenNote(vm.personId, it) })
+                        else -> Gallery(photos, timeline, onOpenNote = { onOpenNote(vm.personId, it) })
                     }
                 }
             }
@@ -232,7 +267,7 @@ private fun Header(person: Person) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileTab(person: Person, employeeNames: Map<Long, String>) {
+private fun ProfileTab(person: Person, employeeNames: Map<Long, String>, noteCount: Int) {
     val formatter = rememberDateFormatter()
     val age = person.ageOn(LocalDate.now())
     Column(
@@ -240,7 +275,7 @@ private fun ProfileTab(person: Person, employeeNames: Map<Long, String>) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
     ) {
         InfoCard {
             InfoRow(stringResource(R.string.person_id_number), idLabel(person))
@@ -250,7 +285,8 @@ private fun ProfileTab(person: Person, employeeNames: Map<Long, String>) {
             )
             InfoRow(stringResource(R.string.person_gender), genderLabel(person.gender))
             InfoRow(stringResource(R.string.person_phone), person.phone)
-            InfoRow(stringResource(R.string.person_blood_type), person.bloodType, last = true)
+            InfoRow(stringResource(R.string.person_blood_type), person.bloodType)
+            InfoRow(stringResource(R.string.note_count_label), pluralStringResource(R.plurals.note_count, noteCount, noteCount), last = true)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -332,13 +368,3 @@ private fun InfoRow(label: String, value: String?, last: Boolean = false) {
     if (!last) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-@Composable
-private fun ComingSoon(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(32.dp),
-    )
-}

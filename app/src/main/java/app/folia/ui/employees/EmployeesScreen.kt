@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -68,9 +70,11 @@ import app.folia.core.model.Employee
 import app.folia.core.security.AccessPolicy
 import app.folia.core.security.Permission
 import app.folia.core.session.SessionManager
+import app.folia.data.photos.PhotoStore
 import app.folia.data.repository.EmployeeRepository
 import app.folia.ui.common.EmployeeAvatar
 import app.folia.ui.common.SectionHeader
+import app.folia.ui.photos.AvatarEditor
 import app.folia.ui.theme.AvatarPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -89,6 +93,7 @@ data class EmployeeDraft(
     val role: String = "",
     val colorIndex: Int = 0,
     val active: Boolean = true,
+    val photoFile: String? = null,
 )
 
 @HiltViewModel
@@ -96,7 +101,19 @@ class EmployeesViewModel @Inject constructor(
     private val repo: EmployeeRepository,
     private val policy: AccessPolicy,
     private val session: SessionManager,
+    private val photos: PhotoStore,
 ) : ViewModel() {
+
+    /** Photos encrypted while the sheet was open; unused ones are discarded. */
+    private val unsavedPhotos = mutableSetOf<String>()
+
+    fun photoStored(fileName: String) { unsavedPhotos += fileName }
+
+    /** Sheet closed without saving. */
+    fun cancel() {
+        unsavedPhotos.forEach(photos::discard)
+        unsavedPhotos.clear()
+    }
 
     val employees: StateFlow<List<Employee>?> = repo.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -115,16 +132,18 @@ class EmployeesViewModel @Inject constructor(
 
     fun editDraft(employee: Employee): EmployeeDraft? {
         if (!canManage()) { _messages.tryEmit(R.string.employees_no_permission); return null }
-        return EmployeeDraft(employee.id, employee.name, employee.role, employee.colorIndex, employee.active)
+        return EmployeeDraft(employee.id, employee.name, employee.role, employee.colorIndex, employee.active, employee.photoFile)
     }
 
     fun save(draft: EmployeeDraft) {
         if (draft.name.isBlank() || !canManage()) return
+        unsavedPhotos.filter { it != draft.photoFile }.forEach(photos::discard)
+        unsavedPhotos.clear()
         viewModelScope.launch {
             if (draft.id == null) {
-                repo.create(draft.name, draft.role, draft.colorIndex)
+                repo.create(draft.name, draft.role, draft.colorIndex, draft.photoFile)
             } else {
-                repo.update(draft.id, draft.name, draft.role, draft.colorIndex, draft.active)
+                repo.update(draft.id, draft.name, draft.role, draft.colorIndex, draft.active, draft.photoFile)
             }
         }
     }
@@ -184,12 +203,13 @@ fun EmployeesScreen(onBack: () -> Unit, vm: EmployeesViewModel = hiltViewModel()
 
     draft?.let { current ->
         ModalBottomSheet(
-            onDismissRequest = { draft = null },
+            onDismissRequest = { vm.cancel(); draft = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
             EmployeeEditor(
                 initial = current,
                 onSave = { vm.save(it); draft = null },
+                onPhotoStored = vm::photoStored,
             )
         }
     }
@@ -223,11 +243,12 @@ private fun EmployeeRow(employee: Employee, onClick: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EmployeeEditor(initial: EmployeeDraft, onSave: (EmployeeDraft) -> Unit) {
+private fun EmployeeEditor(initial: EmployeeDraft, onSave: (EmployeeDraft) -> Unit, onPhotoStored: (String) -> Unit) {
     var name by remember { mutableStateOf(initial.name) }
     var role by remember { mutableStateOf(initial.role) }
     var color by remember { mutableIntStateOf(initial.colorIndex) }
     var active by remember { mutableStateOf(initial.active) }
+    var photo by remember { mutableStateOf(initial.photoFile) }
     var triedSave by remember { mutableStateOf(false) }
     val nameMissing = name.isBlank()
 
@@ -238,11 +259,18 @@ private fun EmployeeEditor(initial: EmployeeDraft, onSave: (EmployeeDraft) -> Un
             .padding(horizontal = 20.dp)
             .navigationBarsPadding()
             .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(bottom = 20.dp),
     ) {
         Text(
             stringResource(if (initial.id == null) R.string.employees_add else R.string.employees_edit),
             style = MaterialTheme.typography.titleLarge,
+        )
+        AvatarEditor(
+            photoFile = photo,
+            initials = Employee(0, name, "", color, true).initials,
+            colorIndex = color,
+            onChange = { stored -> stored?.let { onPhotoStored(it.fileName) }; photo = stored?.fileName },
         )
         OutlinedTextField(
             value = name,
@@ -310,7 +338,7 @@ private fun EmployeeEditor(initial: EmployeeDraft, onSave: (EmployeeDraft) -> Un
         Button(
             onClick = {
                 triedSave = true
-                if (!nameMissing) onSave(initial.copy(name = name, role = role, colorIndex = color, active = active))
+                if (!nameMissing) onSave(initial.copy(name = name, role = role, colorIndex = color, active = active, photoFile = photo))
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) { Text(stringResource(R.string.action_save)) }

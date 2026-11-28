@@ -75,13 +75,16 @@ import app.folia.core.model.Gender
 import app.folia.core.model.IdTypes
 import app.folia.core.model.PersonDraft
 import app.folia.core.model.PersonField
+import app.folia.core.model.StoredPhoto
 import app.folia.core.model.ageOn
 import app.folia.core.security.AccessPolicy
 import app.folia.core.security.Permission
 import app.folia.core.session.SessionManager
+import app.folia.data.photos.PhotoStore
 import app.folia.data.repository.PersonRepository
 import app.folia.data.repository.SavePersonResult
 import app.folia.ui.common.SectionHeader
+import app.folia.ui.photos.AvatarEditor
 import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -104,7 +107,20 @@ class PersonEditViewModel @Inject constructor(
     private val people: PersonRepository,
     private val session: SessionManager,
     private val policy: AccessPolicy,
+    private val photos: PhotoStore,
 ) : ViewModel() {
+    /** Avatar photos encrypted on this screen and not (yet) saved; discarded when it closes. */
+    private val unsavedPhotos = mutableSetOf<String>()
+
+    fun setPhoto(stored: StoredPhoto?) {
+        stored?.let { unsavedPhotos += it.fileName }
+        update { it.copy(photoFile = stored?.fileName) }
+    }
+
+    override fun onCleared() {
+        unsavedPhotos.forEach(photos::discard)
+    }
+
     /** 0 = new person (see PersonEditRoute). */
     private val personId: Long = savedState.get<Long>("id") ?: 0L
     private var original: PersonDraft? = if (personId == 0L) PersonDraft() else null
@@ -150,6 +166,7 @@ class PersonEditViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = people.save(draft)) {
                 is SavePersonResult.Saved -> {
+                    draft.photoFile?.let(unsavedPhotos::remove)
                     original = draft
                     _outcomes.emit(EditOutcome.Saved(result.id, wasNew = draft.isNew))
                 }
@@ -230,7 +247,13 @@ fun PersonEditScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
-                SectionHeader(stringResource(R.string.person_section_required))
+                AvatarEditor(
+                    photoFile = draft.photoFile,
+                    initials = listOf(draft.firstName, draft.lastName).mapNotNull { it.trim().firstOrNull() }.joinToString("").uppercase(),
+                    colorIndex = draft.id.toInt(),
+                    onChange = vm::setPhoto,
+                )
+                SectionHeader(stringResource(R.string.person_section_required), Modifier.padding(top = 8.dp))
                 TextInput(
                     value = draft.firstName,
                     onChange = { v -> vm.update { it.copy(firstName = v) } },

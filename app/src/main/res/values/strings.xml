@@ -110,8 +110,6 @@
     <string name="person_tab_profile">Profile</string>
     <string name="person_tab_timeline">Timeline</string>
     <string name="person_tab_gallery">Gallery</string>
-    <string name="person_timeline_soon">Notes arrive in the next build.</string>
-    <string name="person_gallery_soon">Photos arrive in a later build.</string>
     <string name="person_no_allergies">None recorded</string>
     <string name="person_created">Created %1$s by %2$s</string>
     <string name="person_edited">Last edited %1$s by %2$s</string>
@@ -147,4 +145,43 @@
     <string name="term_member_many">Members</string>
     <string name="term_student_one">Student</string>
     <string name="term_student_many">Students</string>
+
+    <!-- Notes and timeline -->
+    <string name="note_new">New note</string>
+    <string name="note_new_with_photo">New note with photo</string>
+    <string name="note_edit">Edit note</string>
+    <string name="note_date">Date</string>
+    <string name="note_time">Time</string>
+    <string name="note_title">Title</string>
+    <string name="note_body">Note</string>
+    <string name="note_photos">Photos</string>
+    <string name="note_error_empty">Write something or add a photo.</string>
+    <string name="note_by">By %1$s</string>
+    <string name="note_hint_draft">Saved as a draft while you write; only you can see it until you save.</string>
+    <string name="note_hint_exact">Notes are saved exactly as typed.</string>
+    <string name="note_draft_resumed">Draft recovered: you started it %1$s.</string>
+    <string name="note_leave_draft_title">Keep as a draft?</string>
+    <string name="note_leave_draft_body">Only you will see it, and you can finish it later from the timeline.</string>
+    <string name="note_keep_draft">Keep draft</string>
+    <string name="note_delete_title">Delete this note?</string>
+    <string name="note_delete_body">It will be removed from the timeline and the gallery, with its photos.</string>
+    <string name="note_timeline_empty">No notes yet.</string>
+    <string name="note_draft_badge">Draft</string>
+    <string name="note_edited_by">Edited by %1$s</string>
+    <string name="note_count_label">Notes</string>
+    <plurals name="note_count">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+
+    <!-- Photos -->
+    <string name="photo_take">Take photo</string>
+    <string name="photo_pick">Pick image</string>
+    <string name="photo_remove">Remove photo</string>
+    <string name="photo_profile">Profile photo</string>
+    <string name="photo_saving">Saving photo…</string>
+    <string name="photo_shutter">Take the picture</string>
+    <string name="photo_camera_unavailable">The camera isn’t available.</string>
+    <string name="photo_view_note">View note</string>
+    <string name="photo_gallery_empty">No photos yet.</string>
 </resources>

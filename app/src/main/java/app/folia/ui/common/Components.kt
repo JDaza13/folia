@@ -22,16 +22,24 @@ import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import app.folia.R
 import app.folia.core.model.Employee
+import app.folia.ui.photos.EncryptedImage
 import app.folia.ui.theme.SectionLabel
 import app.folia.ui.theme.avatarColors
 
 @Composable
 fun EmployeeAvatar(employee: Employee, size: Dp, modifier: Modifier = Modifier) =
-    InitialsAvatar(employee.initials, employee.colorIndex, size, modifier)
+    InitialsAvatar(employee.initials, employee.colorIndex, size, modifier, employee.photoFile)
 
-/** Round avatar with initials; [colorIndex] picks from the shared avatar palette. */
+/**
+ * Round avatar: the photo when there is one, otherwise initials on a color picked from the
+ * shared avatar palette by [colorIndex].
+ */
 @Composable
-fun InitialsAvatar(initials: String, colorIndex: Int, size: Dp, modifier: Modifier = Modifier) {
+fun InitialsAvatar(initials: String, colorIndex: Int, size: Dp, modifier: Modifier = Modifier, photoFile: String? = null) {
+    if (photoFile != null) {
+        EncryptedImage(photoFile, modifier.size(size).clip(CircleShape), maxEdge = (size.value * 3).toInt().coerceAtLeast(96))
+        return
+    }
     val (bg, fg) = avatarColors(colorIndex)
     Box(
         modifier = modifier.size(size).clip(CircleShape).background(bg),

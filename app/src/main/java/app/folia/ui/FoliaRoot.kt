@@ -23,6 +23,7 @@ import app.folia.core.session.SessionManager
 import app.folia.data.repository.BusinessProfileRepository
 import app.folia.ui.employees.EmployeesScreen
 import app.folia.ui.home.HomeScreen
+import app.folia.ui.notes.NoteEditScreen
 import app.folia.ui.people.PersonEditScreen
 import app.folia.ui.people.PersonProfileScreen
 import app.folia.ui.picker.PickerScreen
@@ -59,6 +60,8 @@ class RootViewModel @Inject constructor(
 @Serializable private data class PersonRoute(val id: Long)
 /** [id] = 0 creates a new person. ViewModels read the "id" argument by name. */
 @Serializable private data class PersonEditRoute(val id: Long = 0L)
+/** [noteId] = 0 starts a new note (or resumes the employee's draft); [camera] opens the camera first. */
+@Serializable private data class NoteEditRoute(val personId: Long, val noteId: Long = 0L, val camera: Boolean = false)
 
 /** Set on the home entry by the profile after a delete, so home can offer "Undo". */
 private const val DELETED_PERSON_KEY = "deleted_person"
@@ -124,12 +127,15 @@ private fun UnlockedGraph() {
             PersonProfileScreen(
                 onBack = { nav.popBackStack() },
                 onEdit = { id -> nav.navigate(PersonEditRoute(id)) },
+                onNewNote = { personId, camera -> nav.navigate(NoteEditRoute(personId, camera = camera)) },
+                onOpenNote = { personId, noteId -> nav.navigate(NoteEditRoute(personId, noteId)) },
                 onDeleted = { id ->
                     nav.getBackStackEntry<HomeRoute>().savedStateHandle[DELETED_PERSON_KEY] = id
                     nav.popBackStack<HomeRoute>(inclusive = false)
                 },
             )
         }
+        composable<NoteEditRoute> { NoteEditScreen(onClose = { nav.popBackStack() }) }
         composable<PersonEditRoute> {
             PersonEditScreen(
                 onClose = { nav.popBackStack() },

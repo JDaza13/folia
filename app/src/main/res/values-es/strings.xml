@@ -106,8 +106,6 @@
     <string name="person_tab_profile">Perfil</string>
     <string name="person_tab_timeline">Historial</string>
     <string name="person_tab_gallery">Galería</string>
-    <string name="person_timeline_soon">Las notas llegan en la próxima versión.</string>
-    <string name="person_gallery_soon">Las fotos llegan en una versión posterior.</string>
     <string name="person_no_allergies">Ninguna registrada</string>
     <string name="person_created">Creado el %1$s por %2$s</string>
     <string name="person_edited">Última edición el %1$s por %2$s</string>
@@ -141,4 +139,44 @@
     <string name="term_member_many">Socios</string>
     <string name="term_student_one">Estudiante</string>
     <string name="term_student_many">Estudiantes</string>
+
+    <!-- Notas e historial -->
+    <string name="note_new">Nueva nota</string>
+    <string name="note_new_with_photo">Nueva nota con foto</string>
+    <string name="note_edit">Editar nota</string>
+    <string name="note_date">Fecha</string>
+    <string name="note_time">Hora</string>
+    <string name="note_title">Título</string>
+    <string name="note_body">Nota</string>
+    <string name="note_photos">Fotos</string>
+    <string name="note_error_empty">Escribe algo o agrega una foto.</string>
+    <string name="note_by">Por %1$s</string>
+    <string name="note_hint_draft">Se guarda como borrador mientras escribes; solo tú lo ves hasta guardarla.</string>
+    <string name="note_hint_exact">Las notas se guardan tal como se escriben.</string>
+    <string name="note_draft_resumed">Borrador recuperado: lo empezaste el %1$s.</string>
+    <string name="note_leave_draft_title">¿Conservar como borrador?</string>
+    <string name="note_leave_draft_body">Solo tú lo verás y podrás terminarlo después desde el historial.</string>
+    <string name="note_keep_draft">Conservar borrador</string>
+    <string name="note_delete_title">¿Eliminar esta nota?</string>
+    <string name="note_delete_body">Se quitará del historial y de la galería, con sus fotos.</string>
+    <string name="note_timeline_empty">Aún no hay notas.</string>
+    <string name="note_draft_badge">Borrador</string>
+    <string name="note_edited_by">Editada por %1$s</string>
+    <string name="note_count_label">Notas</string>
+    <plurals name="note_count">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notas</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+
+    <!-- Fotos -->
+    <string name="photo_take">Tomar foto</string>
+    <string name="photo_pick">Elegir imagen</string>
+    <string name="photo_remove">Quitar foto</string>
+    <string name="photo_profile">Foto de perfil</string>
+    <string name="photo_saving">Guardando foto…</string>
+    <string name="photo_shutter">Tomar la foto</string>
+    <string name="photo_camera_unavailable">La cámara no está disponible.</string>
+    <string name="photo_view_note">Ver nota</string>
+    <string name="photo_gallery_empty">Aún no hay fotos.</string>
 </resources>
