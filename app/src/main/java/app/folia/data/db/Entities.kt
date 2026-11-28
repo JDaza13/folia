@@ -17,6 +17,8 @@ data class EmployeeEntity(
     @ColumnInfo(name = "access_level") val accessLevel: String = "STANDARD",
     /** Reserved: salted hash of an optional PIN. Null = no PIN. */
     @ColumnInfo(name = "pin_hash") val pinHash: String? = null,
+    /** Encrypted avatar file in the photo store, or null for initials. */
+    @ColumnInfo(name = "photo_file") val photoFile: String? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "created_by") val createdBy: Long? = null,
@@ -84,6 +86,63 @@ data class PersonEntity(
     @ColumnInfo(name = "created_by") val createdBy: Long?,
     @ColumnInfo(name = "updated_by") val updatedBy: Long?,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
+    /** Encrypted avatar file in the photo store, or null for initials. */
+    @ColumnInfo(name = "photo_file") val photoFile: String? = null,
+)
+
+/**
+ * One entry of a person's history. [createdBy] is the author. A DRAFT is only visible to its
+ * author (an unfinished note kept when the app locked).
+ */
+@Entity(
+    tableName = "notes",
+    foreignKeys = [
+        ForeignKey(
+            entity = PersonEntity::class, parentColumns = ["id"], childColumns = ["person_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["person_id", "occurred_at"]), Index("created_by")],
+)
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "person_id") val personId: Long,
+    @ColumnInfo(name = "occurred_at") val occurredAt: Long,
+    val title: String,
+    val body: String,
+    /** [app.folia.core.model.NoteStatus] name. */
+    val status: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
+    @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
+)
+
+/** A photo on a note; the image is an encrypted file in filesDir/photos. */
+@Entity(
+    tableName = "photos",
+    foreignKeys = [
+        ForeignKey(
+            entity = NoteEntity::class, parentColumns = ["id"], childColumns = ["note_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("note_id"), Index(value = ["person_id", "taken_at"])],
+)
+data class PhotoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "note_id") val noteId: Long,
+    @ColumnInfo(name = "person_id") val personId: Long,
+    @ColumnInfo(name = "file_name") val fileName: String,
+    @ColumnInfo(name = "taken_at") val takenAt: Long,
+    val width: Int,
+    val height: Int,
+    @ColumnInfo(name = "taken_by") val takenBy: Long?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
 )
 
 /**

@@ -14,6 +14,8 @@ data class Employee(
     val accessLevel: AccessLevel = AccessLevel.STANDARD,
     /** True when a PIN has been set. The hash itself never leaves the data layer. */
     val hasPin: Boolean = false,
+    /** Encrypted avatar photo, or null to show initials. */
+    val photoFile: String? = null,
 ) {
     val initials: String
         get() = name.trim()

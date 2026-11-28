@@ -12,6 +12,7 @@ import app.folia.data.db.BusinessProfileDao
 import app.folia.data.db.CustomFieldDao
 import app.folia.data.db.EmployeeDao
 import app.folia.data.db.FoliaDatabase
+import app.folia.data.db.NoteDao
 import app.folia.data.db.PersonDao
 import app.folia.data.security.DatabaseKeyProvider
 import dagger.Binds
@@ -45,6 +46,7 @@ object DataModule {
     @Provides fun activityLogDao(db: FoliaDatabase): ActivityLogDao = db.activityLogDao()
     @Provides fun personDao(db: FoliaDatabase): PersonDao = db.personDao()
     @Provides fun customFieldDao(db: FoliaDatabase): CustomFieldDao = db.customFieldDao()
+    @Provides fun noteDao(db: FoliaDatabase): NoteDao = db.noteDao()
 
     @Provides
     @Singleton

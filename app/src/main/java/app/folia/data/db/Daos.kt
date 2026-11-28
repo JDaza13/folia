@@ -83,3 +83,57 @@ interface CustomFieldDao {
     @Query("SELECT * FROM person_field_values WHERE person_id = :personId")
     fun observeValues(personId: Long): Flow<List<PersonFieldValueEntity>>
 }
+
+/** Notes visible to [viewerId]: everyone's final notes plus the viewer's own drafts. */
+@Dao
+interface NoteDao {
+    @Query(
+        """SELECT * FROM notes WHERE person_id = :personId AND deleted_at IS NULL
+           AND (status = 'FINAL' OR created_by = :viewerId)
+           ORDER BY occurred_at DESC, id DESC""",
+    )
+    fun observeTimeline(personId: Long, viewerId: Long): Flow<List<NoteEntity>>
+
+    @Query(
+        """SELECT p.* FROM photos p JOIN notes n ON n.id = p.note_id
+           WHERE p.person_id = :personId AND n.deleted_at IS NULL
+           AND (n.status = 'FINAL' OR n.created_by = :viewerId)
+           ORDER BY p.taken_at DESC, p.id DESC""",
+    )
+    fun observePhotos(personId: Long, viewerId: Long): Flow<List<PhotoEntity>>
+
+    @Query("SELECT person_id AS personId, COUNT(*) AS count FROM notes WHERE status = 'FINAL' AND deleted_at IS NULL GROUP BY person_id")
+    fun observeCounts(): Flow<List<NoteCount>>
+
+    @Query("SELECT * FROM notes WHERE id = :id AND deleted_at IS NULL")
+    suspend fun get(id: Long): NoteEntity?
+
+    @Query("SELECT * FROM notes WHERE person_id = :personId AND created_by = :authorId AND status = 'DRAFT' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1")
+    suspend fun findDraft(personId: Long, authorId: Long): NoteEntity?
+
+    @Query("SELECT * FROM photos WHERE note_id = :noteId ORDER BY taken_at, id")
+    suspend fun photosOf(noteId: Long): List<PhotoEntity>
+
+    @Query("SELECT * FROM photos WHERE id = :id")
+    suspend fun photo(id: Long): PhotoEntity?
+
+    @Insert
+    suspend fun insert(note: NoteEntity): Long
+
+    @Update
+    suspend fun update(note: NoteEntity)
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun hardDelete(id: Long)
+
+    @Query("UPDATE notes SET deleted_at = :at WHERE id = :id AND deleted_at IS NULL")
+    suspend fun markDeleted(id: Long, at: Long): Int
+
+    @Insert
+    suspend fun insertPhoto(photo: PhotoEntity): Long
+
+    @Query("DELETE FROM photos WHERE id = :id")
+    suspend fun deletePhoto(id: Long)
+}
+
+data class NoteCount(val personId: Long, val count: Int)

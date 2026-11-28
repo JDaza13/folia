@@ -9,6 +9,7 @@ import app.folia.core.session.SessionManager
 import app.folia.data.db.FoliaDatabase
 import app.folia.data.db.PersonDao
 import app.folia.data.db.PersonEntity
+import app.folia.data.photos.PhotoStore
 import app.folia.data.repository.ActivityLogger.Action
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -32,6 +33,7 @@ class PersonRepository @Inject constructor(
     private val dao: PersonDao,
     private val session: SessionManager,
     private val log: ActivityLogger,
+    private val photos: PhotoStore,
 ) {
     /** Everyone not deleted, most recently updated first. */
     fun observeAll(): Flow<List<Person>> = dao.observeActive().map { list -> list.map { it.toModel() } }
@@ -46,7 +48,14 @@ class PersonRepository @Inject constructor(
      * Creates or updates from a validated [draft]. Every write is attributed to the current
      * employee and logged; without a session nothing is written.
      */
-    suspend fun save(draft: PersonDraft): SavePersonResult = db.withTransaction {
+    suspend fun save(draft: PersonDraft): SavePersonResult {
+        var replacedPhoto: String? = null
+        val result = saveInTransaction(draft) { replacedPhoto = it }
+        if (result is SavePersonResult.Saved) replacedPhoto?.let { photos.delete(it) }
+        return result
+    }
+
+    private suspend fun saveInTransaction(draft: PersonDraft, onReplacedPhoto: (String) -> Unit): SavePersonResult = db.withTransaction {
         val actor = session.currentEmployee?.id ?: return@withTransaction SavePersonResult.NoSession
         val clean = draft.trimmed()
 
@@ -63,6 +72,7 @@ class PersonRepository @Inject constructor(
         } else {
             val existing = dao.get(clean.id)
             if (existing == null || existing.deletedAt != null) return@withTransaction SavePersonResult.NotFound
+            existing.photoFile?.takeIf { it != clean.photoFile }?.let(onReplacedPhoto)
             dao.update(
                 clean.toEntity(
                     createdAt = existing.createdAt, createdBy = existing.createdBy,
@@ -114,6 +124,7 @@ private fun PersonDraft.toEntity(createdAt: Long, createdBy: Long?, updatedAt: L
     allergies = allergies,
     emergencyName = emergencyName.ifBlank { null },
     emergencyPhone = emergencyPhone.ifBlank { null },
+    photoFile = photoFile,
     createdAt = createdAt,
     updatedAt = updatedAt,
     createdBy = createdBy,
@@ -137,4 +148,5 @@ private fun PersonEntity.toModel() = Person(
     updatedAt = updatedAt,
     createdBy = createdBy,
     updatedBy = updatedBy,
+    photoFile = photoFile,
 )

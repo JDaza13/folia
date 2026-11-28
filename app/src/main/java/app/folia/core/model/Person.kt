@@ -42,6 +42,8 @@ data class Person(
     val updatedAt: Long,
     val createdBy: Long?,
     val updatedBy: Long?,
+    /** Encrypted avatar photo, or null to show initials. */
+    val photoFile: String? = null,
 ) {
     val fullName: String get() = "$firstName $lastName".trim()
 
@@ -76,6 +78,7 @@ data class PersonDraft(
     val allergies: List<String> = emptyList(),
     val emergencyName: String = "",
     val emergencyPhone: String = "",
+    val photoFile: String? = null,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -109,6 +112,7 @@ data class PersonDraft(
             allergies = p.allergies,
             emergencyName = p.emergencyName.orEmpty(),
             emergencyPhone = p.emergencyPhone.orEmpty(),
+            photoFile = p.photoFile,
         )
     }
 }
