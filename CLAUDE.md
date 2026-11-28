@@ -1,0 +1,44 @@
+# Folia — notes for working on this repo
+
+Folia keeps the history (notes + photos) of the people a business serves, on a shared
+Android tablet/phone. First client: an aesthetics clinic, but nothing may assume "clinic".
+
+## Hard rules
+- **Business-agnostic.** Never hard-code "patient"/"paciente" in UI. Use `LocalTerms`
+  (`ui/theme/Terms.kt`), driven by the business profile's `Terminology`.
+- **Bilingual UI (en + es).** Every user-facing string goes in `res/values/strings.xml` AND
+  `res/values-es/strings.xml`. Text typed by staff (names, notes) is stored and shown exactly
+  as typed — never translated.
+- **Everything stays on the device, encrypted.** Room + SQLCipher; the DB passphrase is wrapped
+  by an Android Keystore key (`data/security/DatabaseKeyProvider.kt`). OS backup is disabled;
+  `FLAG_SECURE` is on. Don't log personal data.
+- **Every write is attributed.** The actor is always `SessionManager.currentEmployee`; record
+  `created_by`/`updated_by` and write an `ActivityLogger` entry for create/update/delete.
+- **Security seams, not ad hoc checks.** Ask `AccessPolicy.can(actor, Permission.X)` before
+  privileged actions; picker verification goes through `EmployeeVerifier`. Today these are
+  `AllowAllPolicy` / `NoVerification` (bound in `di/AppModules.kt`). Adding PINs or roles =
+  new implementation + new binding, no screen changes.
+- **Employees are never deleted**, only deactivated.
+
+## Architecture
+- Single activity (`MainActivity`, AppCompat for runtime language switching), Jetpack Compose,
+  Material 3, Hilt, type-safe Navigation Compose.
+- `ui/FoliaRoot.kt` is the lock gate: no session → locked graph (picker, employee management);
+  session → unlocked graph, rebuilt from scratch for every session.
+- Auto-lock: inactivity watchdog in `SessionManager` + app-to-background via `ProcessLifecycleOwner`.
+  Flows that leave the app on purpose (system photo picker) must wrap in
+  `SessionManager.withoutBackgroundLock { }`.
+- Theme: `ThemePreset` → `Brand` → Material color scheme (`ui/theme/Theme.kt`).
+
+## Roadmap
+1. ✅ Project, encryption, business profile, employees, picker/lock, settings
+2. People (CRUD, search, profile), custom profile fields
+3. Notes + timeline
+4. CameraX capture, encrypted photo storage (Tink/Keystore), photos on notes
+5. Gallery
+6. Encrypted backup/restore file (password-wrapped keys), then optional PINs/roles
+
+## Building
+Open in Android Studio (Ladybug or newer), JDK 17+, `./gradlew assembleDebug`.
+Room schemas are exported to `app/schemas/` — commit them; write a migration for every
+version bump.

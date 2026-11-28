@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Folia</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_continue">Continue</string>
+
+    <!-- Employee picker / lock screen -->
+    <string name="picker_locked">App locked</string>
+    <string name="picker_title">Who\'s using the device?</string>
+    <string name="picker_subtitle">Everything you do will be saved under your name.</string>
+    <string name="picker_manage">Manage employees</string>
+    <string name="picker_empty_title">Welcome</string>
+    <string name="picker_empty_body">Add the first employee to start using the app.</string>
+    <string name="picker_empty_action">Add employee</string>
+
+    <!-- PIN (reserved: only shown when an EmployeeVerifier asks for it) -->
+    <string name="pin_title">Enter your PIN</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
+
+    <!-- Employees -->
+    <string name="employees_title">Employees</string>
+    <string name="employees_inactive_header">Inactive</string>
+    <string name="employees_add">Add employee</string>
+    <string name="employees_edit">Edit employee</string>
+    <string name="employees_name">Name</string>
+    <string name="employees_role">Role or title (optional)</string>
+    <string name="employees_color">Color</string>
+    <string name="employees_active">Active</string>
+    <string name="employees_active_hint">Shown in the picker.</string>
+    <string name="employees_inactive_hint">Hidden from the picker. Their records are kept.</string>
+    <string name="employees_name_required">Name is required</string>
+    <string name="employees_no_permission">You don\'t have permission to do this.</string>
+    <string name="employees_color_option">Color %1$d</string>
+
+    <!-- Home -->
+    <string name="home_lock">Lock and switch employee (%1$s)</string>
+    <string name="home_menu">More options</string>
+    <string name="home_employees">Employees</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_empty">No %1$s yet.</string>
+    <string name="home_coming_soon">Records arrive in the next build.</string>
+    <string name="home_signed_in">Signed in as %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_business_name">Business name</string>
+    <string name="settings_business_name_hint">Shown on the lock screen and app bar</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_terminology">What do you call the people you serve?</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_autolock">Lock after inactivity</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="language_system">Device default</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_es" translatable="false">Español</string>
+
+    <!-- Theme presets -->
+    <string name="theme_teal">Clinic teal</string>
+    <string name="theme_rose">Soft rose</string>
+    <string name="theme_slate">Neutral slate</string>
+    <string name="theme_forest">Forest</string>
+
+    <!-- Terminology presets: what the business calls the people whose history it keeps -->
+    <string name="term_patient_one">Patient</string>
+    <string name="term_patient_many">Patients</string>
+    <string name="term_client_one">Client</string>
+    <string name="term_client_many">Clients</string>
+    <string name="term_member_one">Member</string>
+    <string name="term_member_many">Members</string>
+    <string name="term_student_one">Student</string>
+    <string name="term_student_many">Students</string>
+</resources>

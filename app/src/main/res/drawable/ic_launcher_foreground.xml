@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder mark: a leaf (folia = leaves/pages). 108dp adaptive canvas, art inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,72 C36,50 50,36 74,34 C74,58 60,72 38,74 Z" />
+    <path
+        android:strokeColor="#0F766E"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M38,72 L66,42" />
+</vector>

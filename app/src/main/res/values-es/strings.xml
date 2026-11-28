@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Comunes -->
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_continue">Continuar</string>
+
+    <!-- Selector de empleado / pantalla de bloqueo -->
+    <string name="picker_locked">App bloqueada</string>
+    <string name="picker_title">¿Quién está usando el dispositivo?</string>
+    <string name="picker_subtitle">Todo lo que hagas quedará registrado a tu nombre.</string>
+    <string name="picker_manage">Gestionar empleados</string>
+    <string name="picker_empty_title">Bienvenido</string>
+    <string name="picker_empty_body">Agrega el primer empleado para empezar a usar la app.</string>
+    <string name="picker_empty_action">Agregar empleado</string>
+
+    <!-- PIN -->
+    <string name="pin_title">Ingresa tu PIN</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_wrong">PIN incorrecto</string>
+
+    <!-- Empleados -->
+    <string name="employees_title">Empleados</string>
+    <string name="employees_inactive_header">Inactivos</string>
+    <string name="employees_add">Agregar empleado</string>
+    <string name="employees_edit">Editar empleado</string>
+    <string name="employees_name">Nombre</string>
+    <string name="employees_role">Cargo (opcional)</string>
+    <string name="employees_color">Color</string>
+    <string name="employees_active">Activo</string>
+    <string name="employees_active_hint">Aparece en el selector.</string>
+    <string name="employees_inactive_hint">Oculto en el selector. Sus registros se conservan.</string>
+    <string name="employees_name_required">El nombre es obligatorio</string>
+    <string name="employees_no_permission">No tienes permiso para hacer esto.</string>
+    <string name="employees_color_option">Color %1$d</string>
+
+    <!-- Inicio -->
+    <string name="home_lock">Bloquear y cambiar de empleado (%1$s)</string>
+    <string name="home_menu">Más opciones</string>
+    <string name="home_employees">Empleados</string>
+    <string name="home_settings">Ajustes</string>
+    <string name="home_empty">Aún no hay %1$s.</string>
+    <string name="home_coming_soon">Los registros llegan en la próxima versión.</string>
+    <string name="home_signed_in">Sesión de %1$s</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_business_name">Nombre del negocio</string>
+    <string name="settings_business_name_hint">Se muestra en la pantalla de bloqueo y en la barra superior</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_terminology">¿Cómo llamas a las personas que atiendes?</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_autolock">Bloquear tras inactividad</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="language_system">Predeterminado del dispositivo</string>
+
+    <!-- Temas -->
+    <string name="theme_teal">Turquesa clínico</string>
+    <string name="theme_rose">Rosa suave</string>
+    <string name="theme_slate">Pizarra neutro</string>
+    <string name="theme_forest">Bosque</string>
+
+    <!-- Terminología -->
+    <string name="term_patient_one">Paciente</string>
+    <string name="term_patient_many">Pacientes</string>
+    <string name="term_client_one">Cliente</string>
+    <string name="term_client_many">Clientes</string>
+    <string name="term_member_one">Socio</string>
+    <string name="term_member_many">Socios</string>
+    <string name="term_student_one">Estudiante</string>
+    <string name="term_student_many">Estudiantes</string>
+</resources>
