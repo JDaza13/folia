@@ -1,9 +1,11 @@
-package app.folia.ui.notes
+package app.folia.ui.sessions
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,9 +24,12 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -44,7 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.folia.R
-import app.folia.core.model.Note
+import app.folia.core.model.ServiceSession
 import app.folia.core.model.Photo
 import app.folia.ui.photos.EncryptedImage
 import app.folia.ui.photos.PhotoViewer
@@ -52,18 +58,19 @@ import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import app.folia.ui.people.rememberDateFormatter
 
-/** The person's history: a vertical line with a dot per note, newest first. */
+/** The person's history: a vertical line with a dot per session, newest first. */
 @Composable
 fun Timeline(
-    notes: List<Note>,
+    sessions: List<ServiceSession>,
     employeeNames: Map<Long, String>,
-    onOpenNote: (Long) -> Unit,
+    onOpenSession: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var viewing by remember { mutableStateOf<Pair<Photo, Note>?>(null) }
-    if (notes.isEmpty()) {
-        Empty(stringResource(R.string.note_timeline_empty), modifier)
+    var viewing by remember { mutableStateOf<Pair<Photo, ServiceSession>?>(null) }
+    if (sessions.isEmpty()) {
+        Empty(stringResource(R.string.session_timeline_empty), modifier)
         return
     }
     val lineColor = MaterialTheme.colorScheme.outline
@@ -72,48 +79,49 @@ fun Timeline(
         contentPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         modifier = modifier.fillMaxSize(),
     ) {
-        items(notes, key = { it.id }) { note ->
+        items(sessions, key = { it.id }) { session ->
             // Line and dot are drawn behind the row, so no intrinsic measurement is needed
             // (the card contains a lazy row of thumbnails).
             Row(
                 Modifier.drawBehind {
                     val x = 14.dp.toPx()
                     drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
-                    drawCircle(if (note.isDraft) lineColor else dotColor, radius = 6.dp.toPx(), center = Offset(x, 26.dp.toPx()))
+                    drawCircle(if (session.isDraft) lineColor else dotColor, radius = 6.dp.toPx(), center = Offset(x, 26.dp.toPx()))
                 },
             ) {
                 Spacer(Modifier.width(28.dp))
-                NoteCard(
-                    note = note,
+                SessionCard(
+                    session = session,
                     employeeNames = employeeNames,
-                    onClick = { onOpenNote(note.id) },
-                    onPhoto = { viewing = it to note },
+                    onClick = { onOpenSession(session.id) },
+                    onPhoto = { viewing = it to session },
                     modifier = Modifier.weight(1f).padding(start = 4.dp, bottom = 12.dp),
                 )
             }
         }
     }
-    viewing?.let { (photo, note) ->
+    viewing?.let { (photo, session) ->
         PhotoViewer(
             fileName = photo.fileName,
-            caption = note.title.ifBlank { null },
-            actionLabel = stringResource(R.string.photo_view_note),
-            onAction = { viewing = null; onOpenNote(note.id) },
+            caption = session.caption(),
+            actionLabel = stringResource(R.string.photo_view_session),
+            onAction = { viewing = null; onOpenSession(session.id) },
             onDismiss = { viewing = null },
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NoteCard(
-    note: Note,
+private fun SessionCard(
+    session: ServiceSession,
     employeeNames: Map<Long, String>,
     onClick: () -> Unit,
     onPhoto: (Photo) -> Unit,
     modifier: Modifier,
 ) {
-    val author = note.createdBy?.let(employeeNames::get) ?: "—"
-    val editor = note.updatedBy?.takeIf { it != note.createdBy }?.let(employeeNames::get)
+    val author = session.createdBy?.let(employeeNames::get) ?: "—"
+    val editor = session.updatedBy?.takeIf { it != session.createdBy }?.let(employeeNames::get)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         modifier = modifier.clip(CardDefaults.shape).clickable(onClick = onClick),
@@ -121,15 +129,15 @@ private fun NoteCard(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row {
                 Text(
-                    "${formatDateTime(note.occurredAt)} · $author",
+                    "${formatDateTime(session.occurredAt)} · $author",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                if (note.isDraft) {
+                if (session.isDraft) {
                     Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(6.dp)) {
                         Text(
-                            stringResource(R.string.note_draft_badge),
+                            stringResource(R.string.session_draft_badge),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -137,27 +145,39 @@ private fun NoteCard(
                     }
                 }
             }
-            if (note.title.isNotBlank()) {
-                Text(note.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (session.services.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    session.services.forEach { ServiceTag(it.name) }
+                }
             }
-            if (note.body.isNotBlank()) {
-                Text(note.body, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
+            if (session.observations.isNotBlank()) {
+                Text(session.observations, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
             }
-            if (note.photos.isNotEmpty()) {
+            if (session.photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    items(note.photos, key = { it.id }) { p ->
-                        EncryptedImage(
-                            p.fileName,
-                            Modifier.size(88.dp).clip(RoundedCornerShape(10.dp)).clickable { onPhoto(p) },
-                            maxEdge = 300,
-                            contentDescription = stringResource(R.string.photo_open),
-                        )
+                    items(session.photos, key = { it.id }) { p ->
+                        Box {
+                            EncryptedImage(
+                                p.fileName,
+                                Modifier.size(88.dp).clip(RoundedCornerShape(10.dp)).clickable { onPhoto(p) },
+                                maxEdge = 300,
+                                contentDescription = stringResource(R.string.photo_open),
+                            )
+                            StageBadge(p.stage, Modifier.align(Alignment.BottomStart).padding(4.dp))
+                        }
                     }
                 }
             }
+            session.followUpOn?.let { date ->
+                Text(
+                    stringResource(R.string.session_follow_up_on, rememberDateFormatter().format(date)),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             if (editor != null) {
                 Text(
-                    stringResource(R.string.note_edited_by, editor),
+                    stringResource(R.string.session_edited_by, editor),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -166,19 +186,48 @@ private fun NoteCard(
     }
 }
 
-/** Every photo of the person grouped by month; tapping opens it with a link to its note. */
+/** A service name as a small tonal tag (timeline heading). */
 @Composable
-fun Gallery(photos: List<Photo>, notes: List<Note>, onOpenNote: (Long) -> Unit, modifier: Modifier = Modifier) {
+fun ServiceTag(name: String) {
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(8.dp)) {
+        Text(
+            name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
+}
+
+/** Services joined for captions ("Peeling · Láser"), or null when there are none. */
+fun ServiceSession.caption(): String? = serviceNames.joinToString(" · ").ifBlank { null }
+
+/**
+ * Every photo of the person grouped by month, with filter chips by service (when there is more
+ * than one). Tapping opens the photo with a link to its session.
+ */
+@Composable
+fun Gallery(photos: List<Photo>, sessions: List<ServiceSession>, onOpenSession: (Long) -> Unit, modifier: Modifier = Modifier) {
     var viewing by remember { mutableStateOf<Photo?>(null) }
+    var filter by remember { mutableStateOf<String?>(null) }
     if (photos.isEmpty()) {
         Empty(stringResource(R.string.photo_gallery_empty), modifier)
         return
     }
+    val byId = remember(sessions) { sessions.associateBy { it.id } }
+    val serviceFilters = remember(photos, byId) {
+        photos.flatMap { byId[it.sessionId]?.serviceNames.orEmpty() }.distinct()
+    }
+    val shown = remember(photos, byId, filter) {
+        val f = filter
+        if (f == null) photos else photos.filter { f in byId[it.sessionId]?.serviceNames.orEmpty() }
+    }
     val locale = LocalConfiguration.current.locales[0]
     val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("LLLL yyyy", locale) }
     val zone = ZoneId.systemDefault()
-    val groups = remember(photos) {
-        photos.groupBy { YearMonth.from(Instant.ofEpochMilli(it.takenAt).atZone(zone)) }.toSortedMap(compareByDescending { it })
+    val groups = remember(shown) {
+        shown.groupBy { YearMonth.from(Instant.ofEpochMilli(it.takenAt).atZone(zone)) }.toSortedMap(compareByDescending { it })
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 120.dp),
@@ -187,6 +236,16 @@ fun Gallery(photos: List<Photo>, notes: List<Note>, onOpenNote: (Long) -> Unit, 
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier.fillMaxSize(),
     ) {
+        if (serviceFilters.size > 1) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "filters") {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.gallery_filter_all)) })
+                    serviceFilters.forEach { name ->
+                        FilterChip(selected = filter == name, onClick = { filter = if (filter == name) null else name }, label = { Text(name) })
+                    }
+                }
+            }
+        }
         groups.forEach { (month, list) ->
             item(span = { GridItemSpan(maxLineSpan) }, key = "h$month") {
                 Text(
@@ -196,22 +255,24 @@ fun Gallery(photos: List<Photo>, notes: List<Note>, onOpenNote: (Long) -> Unit, 
                 )
             }
             items(list, key = { it.id }) { p ->
-                EncryptedImage(
-                    p.fileName,
-                    Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewing = p },
-                    maxEdge = 400,
-                    contentDescription = stringResource(R.string.photo_open),
-                )
+                Box {
+                    EncryptedImage(
+                        p.fileName,
+                        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).clickable { viewing = p },
+                        maxEdge = 400,
+                        contentDescription = stringResource(R.string.photo_open),
+                    )
+                    StageBadge(p.stage, Modifier.align(Alignment.BottomStart).padding(6.dp))
+                }
             }
         }
     }
     viewing?.let { photo ->
-        val note = notes.firstOrNull { it.id == photo.noteId }
         PhotoViewer(
             fileName = photo.fileName,
-            caption = note?.title?.ifBlank { null },
-            actionLabel = stringResource(R.string.photo_view_note),
-            onAction = { viewing = null; onOpenNote(photo.noteId) },
+            caption = byId[photo.sessionId]?.caption(),
+            actionLabel = stringResource(R.string.photo_view_session),
+            onAction = { viewing = null; onOpenSession(photo.sessionId) },
             onDismiss = { viewing = null },
         )
     }

@@ -88,14 +88,15 @@ data class PersonEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
     /** Encrypted avatar file in the photo store, or null for initials. */
     @ColumnInfo(name = "photo_file") val photoFile: String? = null,
+    @ColumnInfo(name = "pinned_remark") val pinnedRemark: String? = null,
 )
 
 /**
- * One entry of a person's history. [createdBy] is the author. A DRAFT is only visible to its
- * author (an unfinished note kept when the app locked).
+ * One entry of a person's history (a "session" in the UI). [createdBy] is the employee who
+ * attended. A DRAFT is only visible to its author (an unfinished record kept when the app locked).
  */
 @Entity(
-    tableName = "notes",
+    tableName = "sessions",
     foreignKeys = [
         ForeignKey(
             entity = PersonEntity::class, parentColumns = ["id"], childColumns = ["person_id"],
@@ -104,13 +105,14 @@ data class PersonEntity(
     ],
     indices = [Index(value = ["person_id", "occurred_at"]), Index("created_by")],
 )
-data class NoteEntity(
+data class SessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo(name = "person_id") val personId: Long,
     @ColumnInfo(name = "occurred_at") val occurredAt: Long,
-    val title: String,
-    val body: String,
-    /** [app.folia.core.model.NoteStatus] name. */
+    val observations: String,
+    /** Epoch day, or null for no follow-up. */
+    @ColumnInfo(name = "follow_up_on") val followUpOn: Long? = null,
+    /** [app.folia.core.model.SessionStatus] name. */
     val status: String,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
@@ -119,26 +121,72 @@ data class NoteEntity(
     @ColumnInfo(name = "deleted_at") val deletedAt: Long? = null,
 )
 
-/** A photo on a note; the image is an encrypted file in filesDir/photos. */
+/** The business's service catalog. Entries are deactivated, never deleted. */
+@Entity(tableName = "services", indices = [Index("position")])
+data class ServiceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val position: Int,
+    val active: Boolean = true,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "created_by") val createdBy: Long?,
+    @ColumnInfo(name = "updated_by") val updatedBy: Long?,
+)
+
+/**
+ * A service done in a session, in the order picked. Exactly one of [serviceId] (catalog) or
+ * [customName] (one-off typed by staff) is set.
+ */
+@Entity(
+    tableName = "session_services",
+    foreignKeys = [
+        ForeignKey(
+            entity = SessionEntity::class, parentColumns = ["id"], childColumns = ["session_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(entity = ServiceEntity::class, parentColumns = ["id"], childColumns = ["service_id"]),
+    ],
+    indices = [Index("session_id"), Index("service_id")],
+)
+data class SessionServiceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "session_id") val sessionId: Long,
+    @ColumnInfo(name = "service_id") val serviceId: Long?,
+    @ColumnInfo(name = "custom_name") val customName: String?,
+    val position: Int,
+)
+
+/** A session service with its catalog name resolved (query result). */
+data class SessionServiceRow(
+    @ColumnInfo(name = "session_id") val sessionId: Long,
+    @ColumnInfo(name = "service_id") val serviceId: Long?,
+    val name: String,
+    val position: Int,
+)
+
+/** A photo in a session; the image is an encrypted file in filesDir/photos. */
 @Entity(
     tableName = "photos",
     foreignKeys = [
         ForeignKey(
-            entity = NoteEntity::class, parentColumns = ["id"], childColumns = ["note_id"],
+            entity = SessionEntity::class, parentColumns = ["id"], childColumns = ["session_id"],
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("note_id"), Index(value = ["person_id", "taken_at"])],
+    indices = [Index("session_id"), Index(value = ["person_id", "taken_at"])],
 )
 data class PhotoEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    @ColumnInfo(name = "note_id") val noteId: Long,
+    @ColumnInfo(name = "session_id") val sessionId: Long,
     @ColumnInfo(name = "person_id") val personId: Long,
     @ColumnInfo(name = "file_name") val fileName: String,
     @ColumnInfo(name = "taken_at") val takenAt: Long,
     val width: Int,
     val height: Int,
     @ColumnInfo(name = "taken_by") val takenBy: Long?,
+    /** [app.folia.core.model.PhotoStage] name. */
+    val stage: String = "NONE",
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "created_by") val createdBy: Long?,

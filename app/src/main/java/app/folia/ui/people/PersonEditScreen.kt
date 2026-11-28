@@ -349,7 +349,15 @@ fun PersonEditScreen(
                     onChange = { v -> vm.update { it.copy(emergencyPhone = v) } },
                     label = stringResource(R.string.person_emergency_phone),
                     keyboardType = KeyboardType.Phone,
-                    imeAction = ImeAction.Done,
+                )
+                OutlinedTextField(
+                    value = draft.pinnedRemark,
+                    onValueChange = { v -> vm.update { it.copy(pinnedRemark = v) } },
+                    label = { Text(stringResource(R.string.person_pinned_remark)) },
+                    supportingText = { Text(stringResource(R.string.person_pinned_remark_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 Text(

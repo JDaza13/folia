@@ -13,16 +13,19 @@ import androidx.room.TypeConverters
         PersonEntity::class,
         CustomFieldEntity::class,
         PersonFieldValueEntity::class,
-        NoteEntity::class,
+        SessionEntity::class,
+        ServiceEntity::class,
+        SessionServiceEntity::class,
         PhotoEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2 adds people, custom_fields and person_field_values (new tables only).
         AutoMigration(from = 1, to = 2),
-        // v3 adds notes and photos, and an optional avatar photo for employees and people.
+        // v3 adds history entries (then called notes) and photos, and an optional avatar photo for employees and people.
         AutoMigration(from = 2, to = 3),
+        // v4 (sessions + service catalog) is a manual migration: see [MIGRATION_3_4].
     ],
 )
 @TypeConverters(Converters::class)
@@ -32,9 +35,11 @@ abstract class FoliaDatabase : RoomDatabase() {
     abstract fun activityLogDao(): ActivityLogDao
     abstract fun personDao(): PersonDao
     abstract fun customFieldDao(): CustomFieldDao
-    abstract fun noteDao(): NoteDao
+    abstract fun sessionDao(): SessionDao
+    abstract fun serviceDao(): ServiceDao
 
     companion object {
         const val FILE_NAME = "folia.db"
+        val MIGRATIONS = arrayOf(MIGRATION_3_4)
     }
 }

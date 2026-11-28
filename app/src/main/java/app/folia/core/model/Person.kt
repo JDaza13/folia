@@ -44,6 +44,8 @@ data class Person(
     val updatedBy: Long?,
     /** Encrypted avatar photo, or null to show initials. */
     val photoFile: String? = null,
+    /** One free-text line shown on top of the profile (e.g. "prefers afternoons"). */
+    val pinnedRemark: String? = null,
 ) {
     val fullName: String get() = "$firstName $lastName".trim()
 
@@ -79,6 +81,7 @@ data class PersonDraft(
     val emergencyName: String = "",
     val emergencyPhone: String = "",
     val photoFile: String? = null,
+    val pinnedRemark: String = "",
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -113,6 +116,7 @@ data class PersonDraft(
             emergencyName = p.emergencyName.orEmpty(),
             emergencyPhone = p.emergencyPhone.orEmpty(),
             photoFile = p.photoFile,
+            pinnedRemark = p.pinnedRemark.orEmpty(),
         )
     }
 }

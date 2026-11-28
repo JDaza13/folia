@@ -109,6 +109,7 @@ private fun PersonDraft.trimmed() = copy(
     allergies = allergies.map { it.trim() }.filter { it.isNotEmpty() },
     emergencyName = emergencyName.trim(),
     emergencyPhone = emergencyPhone.trim(),
+    pinnedRemark = pinnedRemark.trim(),
 )
 
 private fun PersonDraft.toEntity(createdAt: Long, createdBy: Long?, updatedAt: Long, updatedBy: Long?) = PersonEntity(
@@ -125,6 +126,7 @@ private fun PersonDraft.toEntity(createdAt: Long, createdBy: Long?, updatedAt: L
     emergencyName = emergencyName.ifBlank { null },
     emergencyPhone = emergencyPhone.ifBlank { null },
     photoFile = photoFile,
+    pinnedRemark = pinnedRemark.ifBlank { null },
     createdAt = createdAt,
     updatedAt = updatedAt,
     createdBy = createdBy,
@@ -149,4 +151,5 @@ private fun PersonEntity.toModel() = Person(
     createdBy = createdBy,
     updatedBy = updatedBy,
     photoFile = photoFile,
+    pinnedRemark = pinnedRemark,
 )

@@ -16,6 +16,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -35,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -48,6 +56,8 @@ import app.folia.core.model.BusinessProfile
 import app.folia.core.model.Terminology
 import app.folia.core.model.ThemePreset
 import app.folia.data.repository.BusinessProfileRepository
+import app.folia.data.repository.ServiceRepository
+import kotlinx.coroutines.flow.map
 import app.folia.ui.common.LanguageChips
 import app.folia.ui.common.SectionHeader
 import app.folia.ui.theme.brand
@@ -69,7 +79,11 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val profiles: BusinessProfileRepository,
+    services: ServiceRepository,
 ) : ViewModel() {
+    val activeServices: StateFlow<Int> = services.observeAll().map { all -> all.count { it.active } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     val profile: StateFlow<BusinessProfile?> = profiles.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -87,8 +101,9 @@ class SettingsViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onBack: () -> Unit, onServices: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val profile by vm.profile.collectAsStateWithLifecycle()
+    val activeServices by vm.activeServices.collectAsStateWithLifecycle()
     val loaded = profile ?: return
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -155,6 +170,14 @@ fun SettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) 
                     )
                 }
             }
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.services_title)) },
+                supportingContent = { Text(pluralStringResource(R.plurals.settings_services_summary, activeServices, activeServices)) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onServices),
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionHeader(stringResource(R.string.settings_language))

@@ -23,7 +23,8 @@ import app.folia.core.session.SessionManager
 import app.folia.data.repository.BusinessProfileRepository
 import app.folia.ui.employees.EmployeesScreen
 import app.folia.ui.home.HomeScreen
-import app.folia.ui.notes.NoteEditScreen
+import app.folia.ui.sessions.SessionEditScreen
+import app.folia.ui.settings.ServicesScreen
 import app.folia.ui.people.PersonEditScreen
 import app.folia.ui.people.PersonProfileScreen
 import app.folia.ui.picker.PickerScreen
@@ -57,11 +58,12 @@ class RootViewModel @Inject constructor(
 @Serializable private data object HomeRoute
 @Serializable private data object EmployeesRoute
 @Serializable private data object SettingsRoute
+@Serializable private data object ServicesRoute
 @Serializable private data class PersonRoute(val id: Long)
 /** [id] = 0 creates a new person. ViewModels read the "id" argument by name. */
 @Serializable private data class PersonEditRoute(val id: Long = 0L)
-/** [noteId] = 0 starts a new note (or resumes the employee's draft); [camera] opens the camera first. */
-@Serializable private data class NoteEditRoute(val personId: Long, val noteId: Long = 0L, val camera: Boolean = false)
+/** [sessionId] = 0 starts a new session (or resumes the employee's draft); [camera] opens the camera first. */
+@Serializable private data class SessionEditRoute(val personId: Long, val sessionId: Long = 0L, val camera: Boolean = false)
 
 /** Set on the home entry by the profile after a delete, so home can offer "Undo". */
 private const val DELETED_PERSON_KEY = "deleted_person"
@@ -122,20 +124,21 @@ private fun UnlockedGraph() {
             )
         }
         composable<EmployeesRoute> { EmployeesScreen(onBack = { nav.popBackStack() }) }
-        composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+        composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }, onServices = { nav.navigate(ServicesRoute) }) }
+        composable<ServicesRoute> { ServicesScreen(onBack = { nav.popBackStack() }) }
         composable<PersonRoute> {
             PersonProfileScreen(
                 onBack = { nav.popBackStack() },
                 onEdit = { id -> nav.navigate(PersonEditRoute(id)) },
-                onNewNote = { personId, camera -> nav.navigate(NoteEditRoute(personId, camera = camera)) },
-                onOpenNote = { personId, noteId -> nav.navigate(NoteEditRoute(personId, noteId)) },
+                onNewSession = { personId, camera -> nav.navigate(SessionEditRoute(personId, camera = camera)) },
+                onOpenSession = { personId, sessionId -> nav.navigate(SessionEditRoute(personId, sessionId)) },
                 onDeleted = { id ->
                     nav.getBackStackEntry<HomeRoute>().savedStateHandle[DELETED_PERSON_KEY] = id
                     nav.popBackStack<HomeRoute>(inclusive = false)
                 },
             )
         }
-        composable<NoteEditRoute> { NoteEditScreen(onClose = { nav.popBackStack() }) }
+        composable<SessionEditRoute> { SessionEditScreen(onClose = { nav.popBackStack() }) }
         composable<PersonEditRoute> {
             PersonEditScreen(
                 onClose = { nav.popBackStack() },

@@ -31,6 +31,7 @@ class ActivityLogger @Inject constructor(
         const val EMPLOYEE = "employee"
         const val BUSINESS_PROFILE = "business_profile"
         const val PERSON = "person"
-        const val NOTE = "note"
+        const val SESSION = "session"
+        const val SERVICE = "service"
     }
 }

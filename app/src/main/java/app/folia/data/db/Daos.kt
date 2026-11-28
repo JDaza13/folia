@@ -84,56 +84,105 @@ interface CustomFieldDao {
     fun observeValues(personId: Long): Flow<List<PersonFieldValueEntity>>
 }
 
-/** Notes visible to [viewerId]: everyone's final notes plus the viewer's own drafts. */
+/** Sessions visible to [viewerId]: everyone's saved sessions plus the viewer's own drafts. */
 @Dao
-interface NoteDao {
+interface SessionDao {
     @Query(
-        """SELECT * FROM notes WHERE person_id = :personId AND deleted_at IS NULL
+        """SELECT * FROM sessions WHERE person_id = :personId AND deleted_at IS NULL
            AND (status = 'FINAL' OR created_by = :viewerId)
            ORDER BY occurred_at DESC, id DESC""",
     )
-    fun observeTimeline(personId: Long, viewerId: Long): Flow<List<NoteEntity>>
+    fun observeTimeline(personId: Long, viewerId: Long): Flow<List<SessionEntity>>
+
+    /** Services of the visible sessions, catalog names resolved, in picked order. */
+    @Query(
+        """SELECT ss.session_id, ss.service_id, COALESCE(sv.name, ss.custom_name, '') AS name, ss.position
+           FROM session_services ss JOIN sessions s ON s.id = ss.session_id
+           LEFT JOIN services sv ON sv.id = ss.service_id
+           WHERE s.person_id = :personId AND s.deleted_at IS NULL
+           AND (s.status = 'FINAL' OR s.created_by = :viewerId)
+           ORDER BY ss.session_id, ss.position""",
+    )
+    fun observeServices(personId: Long, viewerId: Long): Flow<List<SessionServiceRow>>
 
     @Query(
-        """SELECT p.* FROM photos p JOIN notes n ON n.id = p.note_id
-           WHERE p.person_id = :personId AND n.deleted_at IS NULL
-           AND (n.status = 'FINAL' OR n.created_by = :viewerId)
+        """SELECT p.* FROM photos p JOIN sessions s ON s.id = p.session_id
+           WHERE p.person_id = :personId AND s.deleted_at IS NULL
+           AND (s.status = 'FINAL' OR s.created_by = :viewerId)
            ORDER BY p.taken_at DESC, p.id DESC""",
     )
     fun observePhotos(personId: Long, viewerId: Long): Flow<List<PhotoEntity>>
 
-    @Query("SELECT person_id AS personId, COUNT(*) AS count FROM notes WHERE status = 'FINAL' AND deleted_at IS NULL GROUP BY person_id")
-    fun observeCounts(): Flow<List<NoteCount>>
+    @Query("SELECT person_id AS personId, COUNT(*) AS count FROM sessions WHERE status = 'FINAL' AND deleted_at IS NULL GROUP BY person_id")
+    fun observeCounts(): Flow<List<SessionCount>>
 
-    @Query("SELECT * FROM notes WHERE id = :id AND deleted_at IS NULL")
-    suspend fun get(id: Long): NoteEntity?
+    @Query("SELECT * FROM sessions WHERE id = :id AND deleted_at IS NULL")
+    suspend fun get(id: Long): SessionEntity?
 
-    @Query("SELECT * FROM notes WHERE person_id = :personId AND created_by = :authorId AND status = 'DRAFT' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1")
-    suspend fun findDraft(personId: Long, authorId: Long): NoteEntity?
+    @Query("SELECT * FROM sessions WHERE person_id = :personId AND created_by = :authorId AND status = 'DRAFT' AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 1")
+    suspend fun findDraft(personId: Long, authorId: Long): SessionEntity?
 
-    @Query("SELECT * FROM photos WHERE note_id = :noteId ORDER BY taken_at, id")
-    suspend fun photosOf(noteId: Long): List<PhotoEntity>
+    @Query(
+        """SELECT ss.session_id, ss.service_id, COALESCE(sv.name, ss.custom_name, '') AS name, ss.position
+           FROM session_services ss LEFT JOIN services sv ON sv.id = ss.service_id
+           WHERE ss.session_id = :sessionId ORDER BY ss.position""",
+    )
+    suspend fun servicesOf(sessionId: Long): List<SessionServiceRow>
+
+    @Query("SELECT * FROM photos WHERE session_id = :sessionId ORDER BY taken_at, id")
+    suspend fun photosOf(sessionId: Long): List<PhotoEntity>
 
     @Query("SELECT * FROM photos WHERE id = :id")
     suspend fun photo(id: Long): PhotoEntity?
 
     @Insert
-    suspend fun insert(note: NoteEntity): Long
+    suspend fun insert(session: SessionEntity): Long
 
     @Update
-    suspend fun update(note: NoteEntity)
+    suspend fun update(session: SessionEntity)
 
-    @Query("DELETE FROM notes WHERE id = :id")
+    @Query("DELETE FROM sessions WHERE id = :id")
     suspend fun hardDelete(id: Long)
 
-    @Query("UPDATE notes SET deleted_at = :at WHERE id = :id AND deleted_at IS NULL")
+    @Query("UPDATE sessions SET deleted_at = :at WHERE id = :id AND deleted_at IS NULL")
     suspend fun markDeleted(id: Long, at: Long): Int
+
+    @Query("DELETE FROM session_services WHERE session_id = :sessionId")
+    suspend fun clearServices(sessionId: Long)
+
+    @Insert
+    suspend fun insertServices(rows: List<SessionServiceEntity>)
 
     @Insert
     suspend fun insertPhoto(photo: PhotoEntity): Long
+
+    @Query("UPDATE photos SET stage = :stage, updated_at = :at, updated_by = :by WHERE id = :id")
+    suspend fun setPhotoStage(id: Long, stage: String, at: Long, by: Long)
 
     @Query("DELETE FROM photos WHERE id = :id")
     suspend fun deletePhoto(id: Long)
 }
 
-data class NoteCount(val personId: Long, val count: Int)
+data class SessionCount(val personId: Long, val count: Int)
+
+/** The service catalog: active first in their order, then inactive ones. */
+@Dao
+interface ServiceDao {
+    @Query("SELECT * FROM services ORDER BY active DESC, position, id")
+    fun observeAll(): Flow<List<ServiceEntity>>
+
+    @Query("SELECT * FROM services ORDER BY active DESC, position, id")
+    suspend fun all(): List<ServiceEntity>
+
+    @Query("SELECT * FROM services WHERE id = :id")
+    suspend fun get(id: Long): ServiceEntity?
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM services")
+    suspend fun nextPosition(): Int
+
+    @Insert
+    suspend fun insert(service: ServiceEntity): Long
+
+    @Update
+    suspend fun update(services: List<ServiceEntity>)
+}

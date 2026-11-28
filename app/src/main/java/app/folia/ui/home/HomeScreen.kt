@@ -73,7 +73,7 @@ import app.folia.core.session.LockReason
 import app.folia.core.session.Session
 import app.folia.core.session.SessionManager
 import app.folia.data.repository.BusinessProfileRepository
-import app.folia.data.repository.NoteRepository
+import app.folia.data.repository.SessionRepository
 import app.folia.data.repository.PersonRepository
 import app.folia.ui.common.EmployeeAvatar
 import app.folia.ui.people.PersonAvatar
@@ -94,7 +94,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** [total] = everyone; [shown] = those matching the search. */
-data class PeopleList(val total: Int, val shown: List<Person>, val noteCounts: Map<Long, Int> = emptyMap())
+data class PeopleList(val total: Int, val shown: List<Person>, val sessionCounts: Map<Long, Int> = emptyMap())
 
 /** A just-deleted person, offered for undo. */
 data class DeletedPerson(val id: Long, val name: String)
@@ -103,7 +103,7 @@ data class DeletedPerson(val id: Long, val name: String)
 class HomeViewModel @Inject constructor(
     profiles: BusinessProfileRepository,
     private val people: PersonRepository,
-    notes: NoteRepository,
+    sessions: SessionRepository,
     private val session: SessionManager,
     private val policy: AccessPolicy,
 ) : ViewModel() {
@@ -115,8 +115,8 @@ class HomeViewModel @Inject constructor(
     val query: StateFlow<String> = _query.asStateFlow()
 
     /** Null until the first load. Search runs in memory (accent- and case-insensitive). */
-    val list: StateFlow<PeopleList?> = combine(people.observeAll(), _query, notes.observeCounts()) { all, q, counts ->
-        PeopleList(total = all.size, shown = all.filter { it.matches(q) }, noteCounts = counts)
+    val list: StateFlow<PeopleList?> = combine(people.observeAll(), _query, sessions.observeCounts()) { all, q, counts ->
+        PeopleList(total = all.size, shown = all.filter { it.matches(q) }, sessionCounts = counts)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _deleted = Channel<DeletedPerson>(Channel.BUFFERED)
@@ -256,7 +256,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(current.shown, key = { it.id }) { person ->
-                        PersonRow(person, current.noteCounts[person.id] ?: 0) { onOpenPerson(person.id) }
+                        PersonRow(person, current.sessionCounts[person.id] ?: 0) { onOpenPerson(person.id) }
                     }
                 }
             }
@@ -294,7 +294,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun PersonRow(person: Person, noteCount: Int, onClick: () -> Unit) {
+private fun PersonRow(person: Person, sessionCount: Int, onClick: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         modifier = Modifier
@@ -320,7 +320,7 @@ private fun PersonRow(person: Person, noteCount: Int, onClick: () -> Unit) {
                 )
                 Text(
                     stringResource(R.string.people_updated, relativeDay(person.updatedAt)) +
-                        " · " + pluralStringResource(R.plurals.note_count, noteCount, noteCount),
+                        " · " + pluralStringResource(R.plurals.session_count, sessionCount, sessionCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -87,6 +87,8 @@
     <string name="person_emergency">Contacto de emergencia</string>
     <string name="person_emergency_name">Nombre del contacto</string>
     <string name="person_emergency_phone">Teléfono del contacto</string>
+    <string name="person_pinned_remark">Comentario fijo</string>
+    <string name="person_pinned_remark_hint">Se muestra arriba en el perfil, p. ej. “prefiere las tardes”.</string>
     <string name="person_required_hint">Por ahora solo se necesitan los campos obligatorios; el resto se puede agregar después.</string>
     <string name="person_saved_as">Se guarda a nombre de %1$s. El texto se conserva tal como se escribe.</string>
     <string name="person_error_required">Obligatorio</string>
@@ -140,33 +142,67 @@
     <string name="term_student_one">Estudiante</string>
     <string name="term_student_many">Estudiantes</string>
 
-    <!-- Notas e historial -->
-    <string name="note_new">Nueva nota</string>
-    <string name="note_new_with_photo">Nueva nota con foto</string>
-    <string name="note_edit">Editar nota</string>
-    <string name="note_date">Fecha</string>
-    <string name="note_time">Hora</string>
-    <string name="note_title">Título</string>
-    <string name="note_body">Nota</string>
-    <string name="note_photos">Fotos</string>
-    <string name="note_error_empty">Escribe algo o agrega una foto.</string>
-    <string name="note_by">Por %1$s</string>
-    <string name="note_hint_draft">Se guarda como borrador mientras escribes; solo tú lo ves hasta guardarla.</string>
-    <string name="note_hint_exact">Las notas se guardan tal como se escriben.</string>
-    <string name="note_draft_resumed">Borrador recuperado: lo empezaste el %1$s.</string>
-    <string name="note_leave_draft_title">¿Conservar como borrador?</string>
-    <string name="note_leave_draft_body">Solo tú lo verás y podrás terminarlo después desde el historial.</string>
-    <string name="note_keep_draft">Conservar borrador</string>
-    <string name="note_delete_title">¿Eliminar esta nota?</string>
-    <string name="note_delete_body">Se quitará del historial y de la galería, con sus fotos.</string>
-    <string name="note_timeline_empty">Aún no hay notas.</string>
-    <string name="note_draft_badge">Borrador</string>
-    <string name="note_edited_by">Editada por %1$s</string>
-    <string name="note_count_label">Notas</string>
-    <plurals name="note_count">
-        <item quantity="one">%1$d nota</item>
-        <item quantity="many">%1$d notas</item>
-        <item quantity="other">%1$d notas</item>
+    <!-- Sesiones e historial -->
+    <string name="session_new">Nueva sesión</string>
+    <string name="session_new_with_photo">Nueva sesión con foto</string>
+    <string name="session_edit">Editar sesión</string>
+    <string name="session_date">Fecha</string>
+    <string name="session_time">Hora</string>
+    <string name="session_services">Servicios</string>
+    <string name="session_service_other">Otro…</string>
+    <string name="session_service_other_title">Otro servicio</string>
+    <string name="session_service_other_label">Nombre del servicio</string>
+    <string name="session_services_no_catalog">Aún no hay servicios en la lista. Agrégalos en Ajustes › Servicios, o usa “Otro…”.</string>
+    <string name="session_service_remove">Quitar %1$s</string>
+    <string name="session_observations">Observaciones</string>
+    <string name="session_photos">Fotos</string>
+    <string name="session_follow_up">Seguimiento</string>
+    <string name="session_follow_up_none">Ninguno</string>
+    <string name="session_follow_up_week">1 semana</string>
+    <string name="session_follow_up_15_days">15 días</string>
+    <string name="session_follow_up_month">1 mes</string>
+    <string name="session_follow_up_3_months">3 meses</string>
+    <string name="session_follow_up_pick">Elegir fecha</string>
+    <string name="session_follow_up_on">Seguimiento: %1$s</string>
+    <string name="session_error_empty">Elige un servicio o escribe observaciones.</string>
+    <string name="session_by">Atendió %1$s</string>
+    <string name="session_hint_draft">Se guarda como borrador mientras escribes; solo tú lo ves hasta guardarla.</string>
+    <string name="session_hint_exact">Las observaciones se guardan tal como se escriben.</string>
+    <string name="session_draft_resumed">Borrador recuperado: lo empezaste el %1$s.</string>
+    <string name="session_leave_draft_title">¿Conservar como borrador?</string>
+    <string name="session_leave_draft_body">Solo tú lo verás y podrás terminarlo después desde el historial.</string>
+    <string name="session_keep_draft">Conservar borrador</string>
+    <string name="session_delete_title">¿Eliminar esta sesión?</string>
+    <string name="session_delete_body">Se quitará del historial y de la galería, con sus fotos.</string>
+    <string name="session_timeline_empty">Aún no hay sesiones.</string>
+    <string name="session_draft_badge">Borrador</string>
+    <string name="session_edited_by">Editada por %1$s</string>
+    <string name="session_untitled">Sesión</string>
+    <string name="session_count_label">Sesiones</string>
+    <string name="session_last">Última sesión</string>
+    <plurals name="session_count">
+        <item quantity="one">%1$d sesión</item>
+        <item quantity="many">%1$d sesiones</item>
+        <item quantity="other">%1$d sesiones</item>
+    </plurals>
+
+    <!-- Catálogo de servicios -->
+    <string name="services_title">Servicios</string>
+    <string name="services_hint">Lo que ofrece tu negocio. El equipo los elige al registrar una sesión. Los nombres se muestran tal como se escriben.</string>
+    <string name="services_new">Nuevo servicio</string>
+    <string name="services_duplicate">Ese servicio ya está en la lista.</string>
+    <string name="services_empty">Aún no hay servicios. Agrega el primero arriba.</string>
+    <string name="services_inactive">Inactivos</string>
+    <string name="services_rename">Renombrar</string>
+    <string name="services_deactivate">Desactivar</string>
+    <string name="services_reactivate">Reactivar</string>
+    <string name="services_move_up">Subir</string>
+    <string name="services_move_down">Bajar</string>
+    <string name="services_deactivate_hint">Los servicios inactivos no se pueden elegir en sesiones nuevas; las sesiones anteriores conservan su nombre.</string>
+    <plurals name="settings_services_summary">
+        <item quantity="one">%1$d activo</item>
+        <item quantity="many">%1$d activos</item>
+        <item quantity="other">%1$d activos</item>
     </plurals>
 
     <!-- Fotos -->
@@ -177,7 +213,11 @@
     <string name="photo_saving">Guardando foto…</string>
     <string name="photo_shutter">Tomar la foto</string>
     <string name="photo_camera_unavailable">La cámara no está disponible.</string>
-    <string name="photo_view_note">Ver nota</string>
+    <string name="photo_view_session">Ver sesión</string>
+    <string name="photo_stage_before">Antes</string>
+    <string name="photo_stage_after">Después</string>
+    <string name="photo_stage_set">Marcar antes / después</string>
+    <string name="gallery_filter_all">Todas</string>
     <string name="photo_open">Ver foto</string>
     <string name="photo_gallery_empty">Aún no hay fotos.</string>
 </resources>

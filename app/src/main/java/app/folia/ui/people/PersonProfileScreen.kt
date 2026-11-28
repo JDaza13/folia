@@ -17,7 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.PostAdd
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -59,18 +60,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.folia.R
-import app.folia.core.model.Note
+import app.folia.core.model.ServiceSession
 import app.folia.core.model.Person
 import app.folia.core.model.Photo
 import app.folia.core.security.AccessPolicy
 import app.folia.core.security.Permission
 import app.folia.core.session.SessionManager
 import app.folia.data.repository.EmployeeRepository
-import app.folia.data.repository.NoteRepository
+import app.folia.data.repository.SessionRepository
 import app.folia.data.repository.PersonRepository
 import app.folia.ui.common.SectionHeader
-import app.folia.ui.notes.Gallery
-import app.folia.ui.notes.Timeline
+import app.folia.ui.sessions.Gallery
+import app.folia.ui.sessions.Timeline
+import app.folia.ui.sessions.caption
 import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -96,7 +98,7 @@ class PersonProfileViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val people: PersonRepository,
     employees: EmployeeRepository,
-    notes: NoteRepository,
+    sessions: SessionRepository,
     private val session: SessionManager,
     private val policy: AccessPolicy,
 ) : ViewModel() {
@@ -106,9 +108,9 @@ class PersonProfileViewModel @Inject constructor(
         if (p == null) ProfileState.Missing else ProfileState.Loaded(p, all.associate { it.id to it.name })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileState.Loading)
 
-    val timeline: StateFlow<List<Note>> = notes.observeTimeline(personId)
+    val timeline: StateFlow<List<ServiceSession>> = sessions.observeTimeline(personId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val photos: StateFlow<List<Photo>> = notes.observePhotos(personId)
+    val photos: StateFlow<List<Photo>> = sessions.observePhotos(personId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     var deleting by mutableStateOf(false); private set
@@ -129,15 +131,15 @@ class PersonProfileViewModel @Inject constructor(
     }
 }
 
-/** Header + tabs Profile | Timeline | Gallery. Notes and photos arrive in phases 3–5. */
+/** Header (with the pinned remark) + tabs Profile | Timeline | Gallery. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonProfileScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
     onDeleted: (Long) -> Unit,
-    onNewNote: (personId: Long, camera: Boolean) -> Unit,
-    onOpenNote: (personId: Long, noteId: Long) -> Unit,
+    onNewSession: (personId: Long, camera: Boolean) -> Unit,
+    onOpenSession: (personId: Long, sessionId: Long) -> Unit,
     vm: PersonProfileViewModel = hiltViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -187,13 +189,13 @@ fun PersonProfileScreen(
             if (loaded != null && vm.canCreate()) {
                 if (tab == 0) {
                     ExtendedFloatingActionButton(
-                        onClick = { onNewNote(vm.personId, false) },
-                        icon = { Icon(Icons.Filled.EditNote, contentDescription = null) },
-                        text = { Text(stringResource(R.string.note_new)) },
+                        onClick = { onNewSession(vm.personId, false) },
+                        icon = { Icon(Icons.Filled.PostAdd, contentDescription = null) },
+                        text = { Text(stringResource(R.string.session_new)) },
                     )
                 } else {
-                    FloatingActionButton(onClick = { onNewNote(vm.personId, true) }) {
-                        Icon(Icons.Filled.PhotoCamera, contentDescription = stringResource(R.string.note_new_with_photo))
+                    FloatingActionButton(onClick = { onNewSession(vm.personId, true) }) {
+                        Icon(Icons.Filled.PhotoCamera, contentDescription = stringResource(R.string.session_new_with_photo))
                     }
                 }
             }
@@ -214,6 +216,7 @@ fun PersonProfileScreen(
             ) {
                 Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                     Header(s.person)
+                    s.person.pinnedRemark?.takeIf { it.isNotBlank() }?.let { PinnedRemark(it) }
                     val tabs = listOf(R.string.person_tab_profile, R.string.person_tab_timeline, R.string.person_tab_gallery)
                     PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
                         tabs.forEachIndexed { i, label ->
@@ -221,9 +224,9 @@ fun PersonProfileScreen(
                         }
                     }
                     when (tab) {
-                        0 -> ProfileTab(s.person, s.employeeNames, timeline.count { !it.isDraft })
-                        1 -> Timeline(timeline, s.employeeNames, onOpenNote = { onOpenNote(vm.personId, it) })
-                        else -> Gallery(photos, timeline, onOpenNote = { onOpenNote(vm.personId, it) })
+                        0 -> ProfileTab(s.person, s.employeeNames, timeline.filterNot { it.isDraft })
+                        1 -> Timeline(timeline, s.employeeNames, onOpenSession = { onOpenSession(vm.personId, it) })
+                        else -> Gallery(photos, timeline, onOpenSession = { onOpenSession(vm.personId, it) })
                     }
                 }
             }
@@ -267,7 +270,7 @@ private fun Header(person: Person) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileTab(person: Person, employeeNames: Map<Long, String>, noteCount: Int) {
+private fun ProfileTab(person: Person, employeeNames: Map<Long, String>, saved: List<ServiceSession>) {
     val formatter = rememberDateFormatter()
     val age = person.ageOn(LocalDate.now())
     Column(
@@ -286,7 +289,14 @@ private fun ProfileTab(person: Person, employeeNames: Map<Long, String>, noteCou
             InfoRow(stringResource(R.string.person_gender), genderLabel(person.gender))
             InfoRow(stringResource(R.string.person_phone), person.phone)
             InfoRow(stringResource(R.string.person_blood_type), person.bloodType)
-            InfoRow(stringResource(R.string.note_count_label), pluralStringResource(R.plurals.note_count, noteCount, noteCount), last = true)
+            InfoRow(stringResource(R.string.session_count_label), pluralStringResource(R.plurals.session_count, saved.size, saved.size))
+            // Timeline order: newest first.
+            val last = saved.firstOrNull()
+            InfoRow(
+                stringResource(R.string.session_last),
+                last?.let { "${it.caption() ?: stringResource(R.string.session_untitled)} · ${formatter.format(it.occurredAt.toLocalDate())}" },
+                last = true,
+            )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -335,6 +345,26 @@ private fun ProfileTab(person: Person, employeeNames: Map<Long, String>, noteCou
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** The person's pinned remark, shown above the tabs so it is seen from every tab. */
+@Composable
+private fun PinnedRemark(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Icon(
+                Icons.Filled.PushPin,
+                contentDescription = stringResource(R.string.person_pinned_remark),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(end = 10.dp),
+            )
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
     }
 }
 

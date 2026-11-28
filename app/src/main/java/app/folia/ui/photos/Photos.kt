@@ -250,7 +250,7 @@ private fun CameraDialog(onCaptured: (Bitmap, Int) -> Unit, onDismiss: () -> Uni
     }
 }
 
-/** Full-screen photo with an optional action (e.g. "View note"). */
+/** Full-screen photo with an optional action (e.g. "View session"). */
 @Composable
 fun PhotoViewer(fileName: String, caption: String?, actionLabel: String?, onAction: () -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
