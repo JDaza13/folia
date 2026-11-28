@@ -42,9 +42,82 @@
     <string name="home_menu">More options</string>
     <string name="home_employees">Employees</string>
     <string name="home_settings">Settings</string>
-    <string name="home_empty">No %1$s yet.</string>
-    <string name="home_coming_soon">Records arrive in the next build.</string>
-    <string name="home_signed_in">Signed in as %1$s</string>
+    <string name="home_empty">No %1$s yet</string>
+
+    <!-- People list. %1$s placeholders are the business's own word (patient, client…) -->
+    <string name="people_search">Search by name or ID</string>
+    <string name="people_search_clear">Clear search</string>
+    <string name="people_new">New %1$s</string>
+    <string name="people_empty_body">Tap “%1$s” to add the first one.</string>
+    <string name="people_no_results">No results for “%1$s”</string>
+    <string name="people_updated">Updated %1$s</string>
+    <string name="people_deleted">%1$s was deleted</string>
+    <string name="date_today">today</string>
+
+    <!-- Person: shared -->
+    <string name="gender_female">Female</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_other">Other</string>
+    <string name="gender_female_short">F</string>
+    <string name="gender_male_short">M</string>
+    <string name="gender_other_short">O</string>
+    <string name="person_age_short">%1$d y</string>
+    <plurals name="person_age_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <string name="person_id_generic">ID %1$s</string>
+    <string name="id_type_cc" translatable="false">CC</string>
+    <string name="id_type_ti" translatable="false">TI</string>
+    <string name="id_type_ce" translatable="false">CE</string>
+    <string name="id_type_passport">Passport</string>
+
+    <!-- Person: new / edit form -->
+    <string name="person_edit_title">Edit %1$s</string>
+    <string name="person_section_required">Required</string>
+    <string name="person_section_optional">Optional</string>
+    <string name="person_first_name">First name</string>
+    <string name="person_last_name">Last name</string>
+    <string name="person_gender">Gender</string>
+    <string name="person_birth_date">Date of birth</string>
+    <string name="person_pick_date">Choose date</string>
+    <string name="person_id_type">ID type</string>
+    <string name="person_id_number">ID number</string>
+    <string name="person_phone">Phone</string>
+    <string name="person_blood_type">Blood type</string>
+    <string name="person_allergies">Allergies</string>
+    <string name="person_allergy_add">Add allergy</string>
+    <string name="person_allergy_remove">Remove %1$s</string>
+    <string name="person_emergency">Emergency contact</string>
+    <string name="person_emergency_name">Contact name</string>
+    <string name="person_emergency_phone">Contact phone</string>
+    <string name="person_required_hint">Only the required fields are needed now; the rest can be added later.</string>
+    <string name="person_saved_as">Saved under %1$s’s name. Text is kept exactly as typed.</string>
+    <string name="person_error_required">Required</string>
+    <string name="person_error_future_date">Can’t be in the future</string>
+    <string name="person_error_duplicate_id">Another %1$s already has this ID number</string>
+    <string name="person_discard_title">Discard changes?</string>
+    <string name="person_discard_body">Your changes won’t be saved.</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_close">Close</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_add">Add</string>
+
+    <!-- Person: profile -->
+    <string name="person_tab_profile">Profile</string>
+    <string name="person_tab_timeline">Timeline</string>
+    <string name="person_tab_gallery">Gallery</string>
+    <string name="person_timeline_soon">Notes arrive in the next build.</string>
+    <string name="person_gallery_soon">Photos arrive in a later build.</string>
+    <string name="person_no_allergies">None recorded</string>
+    <string name="person_created">Created %1$s by %2$s</string>
+    <string name="person_edited">Last edited %1$s by %2$s</string>
+    <string name="person_delete_title">Delete %1$s?</string>
+    <string name="person_delete_body">Their profile will be removed. You can undo this right after.</string>
+    <string name="person_not_found">This %1$s no longer exists.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

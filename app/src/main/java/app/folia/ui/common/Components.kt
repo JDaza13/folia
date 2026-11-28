@@ -26,14 +26,19 @@ import app.folia.ui.theme.SectionLabel
 import app.folia.ui.theme.avatarColors
 
 @Composable
-fun EmployeeAvatar(employee: Employee, size: Dp, modifier: Modifier = Modifier) {
-    val (bg, fg) = avatarColors(employee.colorIndex)
+fun EmployeeAvatar(employee: Employee, size: Dp, modifier: Modifier = Modifier) =
+    InitialsAvatar(employee.initials, employee.colorIndex, size, modifier)
+
+/** Round avatar with initials; [colorIndex] picks from the shared avatar palette. */
+@Composable
+fun InitialsAvatar(initials: String, colorIndex: Int, size: Dp, modifier: Modifier = Modifier) {
+    val (bg, fg) = avatarColors(colorIndex)
     Box(
         modifier = modifier.size(size).clip(CircleShape).background(bg),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = employee.initials,
+            text = initials,
             color = fg,
             fontWeight = FontWeight.Bold,
             fontSize = (size.value * 0.36f).sp,

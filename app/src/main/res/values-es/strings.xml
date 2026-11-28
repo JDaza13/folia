@@ -40,9 +40,80 @@
     <string name="home_menu">Más opciones</string>
     <string name="home_employees">Empleados</string>
     <string name="home_settings">Ajustes</string>
-    <string name="home_empty">Aún no hay %1$s.</string>
-    <string name="home_coming_soon">Los registros llegan en la próxima versión.</string>
-    <string name="home_signed_in">Sesión de %1$s</string>
+    <string name="home_empty">Aún no hay %1$s</string>
+
+    <!-- Lista de personas. %1$s es la palabra del negocio (paciente, cliente…) -->
+    <string name="people_search">Buscar por nombre o documento</string>
+    <string name="people_search_clear">Borrar búsqueda</string>
+    <string name="people_new">Nuevo %1$s</string>
+    <string name="people_empty_body">Toca «%1$s» para agregar el primero.</string>
+    <string name="people_no_results">Sin resultados para «%1$s»</string>
+    <string name="people_updated">Actualizado %1$s</string>
+    <string name="people_deleted">Se eliminó a %1$s</string>
+    <string name="date_today">hoy</string>
+
+    <!-- Persona: común -->
+    <string name="gender_female">Femenino</string>
+    <string name="gender_male">Masculino</string>
+    <string name="gender_other">Otro</string>
+    <string name="gender_female_short">F</string>
+    <string name="gender_male_short">M</string>
+    <string name="gender_other_short">O</string>
+    <string name="person_age_short">%1$d a</string>
+    <plurals name="person_age_years">
+        <item quantity="one">%1$d año</item>
+        <item quantity="many">%1$d años</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+    <string name="person_id_generic">Doc. %1$s</string>
+    <string name="id_type_passport">Pasaporte</string>
+
+    <!-- Persona: formulario nuevo / editar -->
+    <string name="person_edit_title">Editar %1$s</string>
+    <string name="person_section_required">Obligatorio</string>
+    <string name="person_section_optional">Opcional</string>
+    <string name="person_first_name">Nombres</string>
+    <string name="person_last_name">Apellidos</string>
+    <string name="person_gender">Género</string>
+    <string name="person_birth_date">Fecha de nacimiento</string>
+    <string name="person_pick_date">Elegir fecha</string>
+    <string name="person_id_type">Tipo de documento</string>
+    <string name="person_id_number">Número de documento</string>
+    <string name="person_phone">Teléfono</string>
+    <string name="person_blood_type">Tipo de sangre</string>
+    <string name="person_allergies">Alergias</string>
+    <string name="person_allergy_add">Agregar alergia</string>
+    <string name="person_allergy_remove">Quitar %1$s</string>
+    <string name="person_emergency">Contacto de emergencia</string>
+    <string name="person_emergency_name">Nombre del contacto</string>
+    <string name="person_emergency_phone">Teléfono del contacto</string>
+    <string name="person_required_hint">Por ahora solo se necesitan los campos obligatorios; el resto se puede agregar después.</string>
+    <string name="person_saved_as">Se guarda a nombre de %1$s. El texto se conserva tal como se escribe.</string>
+    <string name="person_error_required">Obligatorio</string>
+    <string name="person_error_future_date">No puede ser una fecha futura</string>
+    <string name="person_error_duplicate_id">Otro %1$s ya tiene este número de documento</string>
+    <string name="person_discard_title">¿Descartar cambios?</string>
+    <string name="person_discard_body">Tus cambios no se guardarán.</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_keep_editing">Seguir editando</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_add">Agregar</string>
+
+    <!-- Persona: perfil -->
+    <string name="person_tab_profile">Perfil</string>
+    <string name="person_tab_timeline">Historial</string>
+    <string name="person_tab_gallery">Galería</string>
+    <string name="person_timeline_soon">Las notas llegan en la próxima versión.</string>
+    <string name="person_gallery_soon">Las fotos llegan en una versión posterior.</string>
+    <string name="person_no_allergies">Ninguna registrada</string>
+    <string name="person_created">Creado el %1$s por %2$s</string>
+    <string name="person_edited">Última edición el %1$s por %2$s</string>
+    <string name="person_delete_title">¿Eliminar a %1$s?</string>
+    <string name="person_delete_body">Se eliminará su perfil. Podrás deshacerlo justo después.</string>
+    <string name="person_not_found">Este %1$s ya no existe.</string>
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>

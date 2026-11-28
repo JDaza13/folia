@@ -23,6 +23,8 @@ import app.folia.core.session.SessionManager
 import app.folia.data.repository.BusinessProfileRepository
 import app.folia.ui.employees.EmployeesScreen
 import app.folia.ui.home.HomeScreen
+import app.folia.ui.people.PersonEditScreen
+import app.folia.ui.people.PersonProfileScreen
 import app.folia.ui.picker.PickerScreen
 import app.folia.ui.settings.SettingsScreen
 import app.folia.ui.theme.FoliaTheme
@@ -54,6 +56,12 @@ class RootViewModel @Inject constructor(
 @Serializable private data object HomeRoute
 @Serializable private data object EmployeesRoute
 @Serializable private data object SettingsRoute
+@Serializable private data class PersonRoute(val id: Long)
+/** [id] = 0 creates a new person. ViewModels read the "id" argument by name. */
+@Serializable private data class PersonEditRoute(val id: Long = 0L)
+
+/** Set on the home entry by the profile after a delete, so home can offer "Undo". */
+private const val DELETED_PERSON_KEY = "deleted_person"
 
 /**
  * The lock gate. With no session only the locked graph exists; when a session starts the
@@ -98,13 +106,42 @@ private fun LockedGraph() {
 private fun UnlockedGraph() {
     val nav = rememberNavController()
     NavHost(navController = nav, startDestination = HomeRoute) {
-        composable<HomeRoute> {
+        composable<HomeRoute> { entry ->
+            val deleted by entry.savedStateHandle.getStateFlow<Long?>(DELETED_PERSON_KEY, null)
+                .collectAsStateWithLifecycle()
             HomeScreen(
                 onEmployees = { nav.navigate(EmployeesRoute) },
                 onSettings = { nav.navigate(SettingsRoute) },
+                onNewPerson = { nav.navigate(PersonEditRoute()) },
+                onOpenPerson = { id -> nav.navigate(PersonRoute(id)) },
+                deletedPersonId = deleted,
+                onDeletedPersonHandled = { entry.savedStateHandle[DELETED_PERSON_KEY] = null },
             )
         }
         composable<EmployeesRoute> { EmployeesScreen(onBack = { nav.popBackStack() }) }
         composable<SettingsRoute> { SettingsScreen(onBack = { nav.popBackStack() }) }
+        composable<PersonRoute> {
+            PersonProfileScreen(
+                onBack = { nav.popBackStack() },
+                onEdit = { id -> nav.navigate(PersonEditRoute(id)) },
+                onDeleted = { id ->
+                    nav.getBackStackEntry<HomeRoute>().savedStateHandle[DELETED_PERSON_KEY] = id
+                    nav.popBackStack<HomeRoute>(inclusive = false)
+                },
+            )
+        }
+        composable<PersonEditRoute> {
+            PersonEditScreen(
+                onClose = { nav.popBackStack() },
+                onSaved = { id, wasNew ->
+                    if (wasNew) {
+                        // Land on the new profile; back from there returns to the list.
+                        nav.navigate(PersonRoute(id)) { popUpTo<PersonEditRoute> { inclusive = true } }
+                    } else {
+                        nav.popBackStack()
+                    }
+                },
+            )
+        }
     }
 }
