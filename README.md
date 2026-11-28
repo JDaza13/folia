@@ -4,7 +4,7 @@ Keep the history of the people you serve — notes and photos on a timeline — 
 Android device. Built for any business that tracks client history (clinics, studios, gyms,
 schools); each installation is themed and worded for its business.
 
-**Status:** proof of concept, phase 1.
+**Status:** proof of concept, phase 2.
 
 ## What works now
 - Encrypted on-device storage (SQLCipher, key protected by the Android Keystore)
@@ -14,6 +14,8 @@ schools); each installation is themed and worded for its business.
 - Business profile: name, theme preset, terminology (Patients / Clients / Members / Students)
 - English and Spanish interface, switchable in the app
 - Screenshots and recent-apps previews blocked; OS backups disabled
+- People: list with search by name or ID (accent-insensitive), new/edit form with required and
+  optional fields, profile with computed age, allergies and emergency contact; delete with undo
 
 ## Build
 Requirements: Android Studio Ladybug (2024.2) or newer, JDK 17+, Android SDK 35.

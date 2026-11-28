@@ -35,7 +35,8 @@ model, photo/backup design and security decisions.
 
 ## Roadmap
 1. ✅ Project, encryption, business profile, employees, picker/lock, settings
-2. People (CRUD, search, profile), custom profile fields
+2. ✅ People (CRUD, search, profile); custom profile fields: tables only, editor UI later.
+   Deleted people are soft-deleted (undo); add a purge job with phase 3 (cascade to notes/photos).
 3. Notes + timeline
 4. CameraX capture, encrypted photo storage (Tink/Keystore), photos on notes
 5. Gallery
