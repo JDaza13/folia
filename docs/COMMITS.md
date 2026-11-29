@@ -88,7 +88,11 @@ Each footer token uses `-` instead of spaces (`Co-Authored-By`). The one excepti
 - Each commit has one type. If a commit needs two (`fix` and `docs`, say), split it.
 - Tests go in the same commit as the code they check. A `test` commit is only for test-only work.
 - A schema bump goes in one commit with its migration, its exported schema in `app/schemas/`,
-  its `MigrationTest` case and the `OlderSchemaRestoreTest` seed for the version it leaves behind.
+  its `MigrationTest` case, the `OlderSchemaRestoreTest` seed for the version it leaves behind
+  and the golden backup of its new version (`GoldenBackupTest`).
+- A format bump (`BackupManifest.FORMAT_VERSION`) goes in one commit with the golden backup of
+  its new format. Never delete or regenerate an older golden backup: they are the proof that
+  backups made by older apps still restore.
 - A new UI string goes in one commit in both languages (`values/` and `values-es/`).
 
 ## Breaking changes
@@ -112,7 +116,8 @@ For example:
 These are **not** breaking:
 
 - a schema bump with its migration
-- raising `BackupFormat.FORMAT_VERSION` while older backups still restore
+- raising `BackupFormat.FORMAT_VERSION` while older backups still restore (`GoldenBackupTest`
+  restores a real backup of every older format)
 
 Older apps never promise to read newer data. After either change, though, devices that haven't
 updated refuse the new backups (`TooNew`), so say so in the body: every device of a business
