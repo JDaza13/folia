@@ -10,3 +10,7 @@
 .cxx/
 *.keystore
 *.jks
+
+# Demo material (client-like portraits, videos) and backup fixtures: never commit.
+/demo/
+*.folia
