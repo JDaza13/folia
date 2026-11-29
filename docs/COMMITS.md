@@ -178,3 +178,28 @@ own tamper and crash tests.
 BREAKING CHANGE: backups made before 0.4.0 no longer restore. Restore
 them with 0.3.x first, then make a new backup.
 ```
+
+## Checks
+
+The **Commit messages** workflow (`.github/workflows/commits.yml`) runs on every PR, and runs
+again when the PR's title changes. It runs `scripts/check-commits.sh` on the PR title and on
+every commit the PR adds, skipping merge commits. The check fails when:
+
+- the type or scope isn't in the tables above. The script reads them from this file, so adding
+  a row is all it takes to allow a new one.
+- the first line doesn't follow `<type>[(<scope>)][!]: <description>`, is over 72 characters,
+  or ends with a full stop.
+- the second line isn't blank.
+- a `BREAKING CHANGE` footer isn't in capitals.
+- a `fixup!`, `squash!` or `amend!` commit is left in. Rebase-merge would keep it as it is.
+
+Wording, mood and the choice of type are for review.
+
+Check your commits before pushing:
+
+```
+bash scripts/check-commits.sh origin/main..HEAD
+```
+
+To fix the last commit's message, run `git commit --amend`. For older commits, run
+`git rebase -i origin/main` and mark them `reword`. Then push with `--force-with-lease`.
