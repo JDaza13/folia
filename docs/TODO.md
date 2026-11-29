@@ -40,9 +40,6 @@ The encrypted `.folia` engine is done (`data/backup/BackupManager.kt`, format in
 ### 3. Data and correctness
 - [ ] **Purge job** for soft-deleted people and sessions: remove their rows and photo files
       after a grace period (and from future backups).
-- [ ] **Instrumented migration tests** (Room `MigrationTestHelper`) for 3→4, 5→6 and every
-      future version; today migrations are only checked by hand on the emulator.
-- [ ] Check the v5→v6 upgrade on a device that used the **slate** theme (only teal was tried).
 - [ ] Save the Mai demo state as a **test fixture** backup (`mai-demo.folia`, out of git).
 
 ### 4. UI polish
