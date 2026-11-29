@@ -1,0 +1,37 @@
+name: Commit messages
+
+# A workflow of its own so that editing a PR's title re-runs this check, not the build.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commits-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the PR's commits and the base branch
+
+      # Title and refs go through env, never straight into the script (script injection).
+      - name: PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: bash scripts/check-commits.sh --header "$PR_TITLE"
+
+      # PRs are rebase-merged, so every commit lands on main as written.
+      - name: Every commit in the PR
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/check-commits.sh "origin/$BASE_REF..$HEAD_SHA"
