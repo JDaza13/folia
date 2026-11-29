@@ -43,6 +43,9 @@ The encrypted `.folia` engine is done (`data/backup/BackupManager.kt`, format in
 - [ ] **Purge job** for soft-deleted people and sessions: remove their rows and photo files
       after a grace period (and from future backups).
 - [ ] Save the Mai demo state as a **test fixture** backup (`mai-demo.folia`, out of git).
+- [ ] **Golden-file backup test**: restore a `.folia` that a real export made (schema 6, format 1),
+      so a format change that breaks existing files fails a test. `OlderSchemaRestoreTest` only
+      pins the schema axis. **Must land before F-03** (issue #1), which changes the format.
 
 ### 4. UI polish
 - [ ] Look at the **rose, slate and forest dark palettes** on screen (only teal was viewed).
