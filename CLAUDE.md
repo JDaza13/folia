@@ -79,9 +79,13 @@ Also teach `OlderSchemaRestoreTest` to seed and check the version the bump leave
 a backup made at every older schema, and fails for a version it can't seed yet. Real backups start at
 schema 6 (`.folia` arrived then); its cases for schemas 1–5 are synthetic, kept to run every migration
 through a restore.
+Keep a golden backup (a real export, test data only) for the current schema and format in
+`app/src/androidTest/assets/backups/`: every schema or `BackupManifest.FORMAT_VERSION` bump adds the one
+for its new version (`GoldenBackupTest` fails until it does; its KDoc says how to make one). Never
+delete or regenerate an old golden backup: they prove older backups still restore.
 
 Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip, backups from
-older schemas) run on an emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
+older schemas, golden backups) run on an emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
 `ANDROID_SERIAL=emulator-5554`). They never touch the app's real data: migrations use their own
 database names, and anything that needs files, keys or `folia.db` runs in a `SandboxContext`
 (`androidTest/.../testing/`), one per simulated device (`TestDevice` wires one up like the app).
