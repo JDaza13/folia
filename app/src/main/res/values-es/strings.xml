@@ -40,12 +40,12 @@
     <string name="home_menu">Más opciones</string>
     <string name="home_employees">Empleados</string>
     <string name="home_settings">Ajustes</string>
-    <string name="home_empty">Aún no hay %1$s</string>
+    <string name="home_empty">Aún no hay clientes</string>
 
     <!-- Lista de personas. %1$s es la palabra del negocio (paciente, cliente…) -->
     <string name="people_search">Buscar por nombre o documento</string>
     <string name="people_search_clear">Borrar búsqueda</string>
-    <string name="people_new">Nuevo %1$s</string>
+    <string name="people_new">Nuevo cliente</string>
     <string name="people_empty_body">Toca «%1$s» para agregar el primero.</string>
     <string name="people_no_results">Sin resultados para «%1$s»</string>
     <string name="people_updated">Actualizado %1$s</string>
@@ -69,7 +69,7 @@
     <string name="id_type_passport">Pasaporte</string>
 
     <!-- Persona: formulario nuevo / editar -->
-    <string name="person_edit_title">Editar %1$s</string>
+    <string name="person_edit_title">Editar cliente</string>
     <string name="person_section_required">Obligatorio</string>
     <string name="person_section_optional">Opcional</string>
     <string name="person_first_name">Nombres</string>
@@ -93,7 +93,7 @@
     <string name="person_saved_as">Se guarda a nombre de %1$s. El texto se conserva tal como se escribe.</string>
     <string name="person_error_required">Obligatorio</string>
     <string name="person_error_future_date">No puede ser una fecha futura</string>
-    <string name="person_error_duplicate_id">Otro %1$s ya tiene este número de documento</string>
+    <string name="person_error_duplicate_id">Otro cliente ya tiene este número de documento</string>
     <string name="person_discard_title">¿Descartar cambios?</string>
     <string name="person_discard_body">Tus cambios no se guardarán.</string>
     <string name="action_discard">Descartar</string>
@@ -113,38 +113,33 @@
     <string name="person_edited">Última edición el %1$s por %2$s</string>
     <string name="person_delete_title">¿Eliminar a %1$s?</string>
     <string name="person_delete_body">Se eliminará su perfil. Podrás deshacerlo justo después.</string>
-    <string name="person_not_found">Este %1$s ya no existe.</string>
+    <string name="person_not_found">Este cliente ya no existe.</string>
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_business_name">Nombre del negocio</string>
     <string name="settings_business_name_hint">Se muestra en la pantalla de bloqueo y en la barra superior</string>
-    <string name="settings_theme">Tema</string>
+    <string name="people_title">Clientes</string>
+    <string name="settings_brand_color">Color principal</string>
+    <string name="settings_brand_color_hint">Toda la app, clara y oscura, se arma a partir de este color.</string>
+    <string name="brand_custom">Personalizado</string>
+    <string name="brand_swatch">Color principal %1$s</string>
+    <string name="color_picker_title">Elige el color principal</string>
+    <string name="color_hue">Tono</string>
+    <string name="color_intensity">Intensidad</string>
+    <string name="color_hex">Código hex</string>
+    <string name="color_hex_error">Usa 6 dígitos hex, como #0F766E</string>
+    <string name="color_preview_button">Nueva sesión</string>
+    <string name="color_preview_chip">Limpieza facial</string>
+    <string name="color_apply">Aplicar</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="appearance_system">Automática</string>
     <string name="appearance_light">Clara</string>
     <string name="appearance_dark">Oscura</string>
-    <string name="settings_terminology">¿Cómo llamas a las personas que atiendes?</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_autolock">Bloquear tras inactividad</string>
     <string name="settings_minutes">%1$d min</string>
     <string name="language_system">Predeterminado del dispositivo</string>
-
-    <!-- Temas -->
-    <string name="theme_teal">Turquesa clínico</string>
-    <string name="theme_rose">Rosa suave</string>
-    <string name="theme_slate">Pizarra neutro</string>
-    <string name="theme_forest">Bosque</string>
-
-    <!-- Terminología -->
-    <string name="term_patient_one">Paciente</string>
-    <string name="term_patient_many">Pacientes</string>
-    <string name="term_client_one">Cliente</string>
-    <string name="term_client_many">Clientes</string>
-    <string name="term_member_one">Socio</string>
-    <string name="term_member_many">Socios</string>
-    <string name="term_student_one">Estudiante</string>
-    <string name="term_student_many">Estudiantes</string>
 
     <!-- Sesiones e historial -->
     <string name="session_new">Nueva sesión</string>

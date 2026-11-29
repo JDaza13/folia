@@ -79,7 +79,6 @@ import app.folia.ui.common.EmployeeAvatar
 import app.folia.ui.people.PersonAvatar
 import app.folia.ui.people.personSummary
 import app.folia.ui.people.relativeDay
-import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -155,8 +154,7 @@ fun HomeScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val list by vm.list.collectAsStateWithLifecycle()
     val employee = session?.employee ?: return
-    val terms = LocalTerms.current
-    val newLabel = stringResource(R.string.people_new, terms.personOne.lowercase())
+    val newLabel = stringResource(R.string.people_new)
     var menuOpen by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -192,7 +190,7 @@ fun HomeScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Text(terms.personMany, maxLines = 1)
+                        Text(stringResource(R.string.people_title), maxLines = 1)
                     }
                 },
                 actions = {
@@ -241,7 +239,7 @@ fun HomeScreen(
             }
             when {
                 current.total == 0 -> Message(
-                    title = stringResource(R.string.home_empty, terms.personMany.lowercase()),
+                    title = stringResource(R.string.home_empty),
                     body = stringResource(R.string.people_empty_body, newLabel),
                 )
                 current.shown.isEmpty() -> Message(

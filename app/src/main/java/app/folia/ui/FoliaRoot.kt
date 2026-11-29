@@ -17,7 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.folia.core.model.BusinessProfile
-import app.folia.core.model.ThemePreset
+import app.folia.core.model.BrandSwatches
 import app.folia.core.session.Session
 import app.folia.core.session.SessionManager
 import app.folia.data.repository.BusinessProfileRepository
@@ -36,8 +36,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import app.folia.ui.theme.LocalTerms
-import app.folia.ui.theme.resolve
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -86,15 +84,12 @@ fun FoliaRoot(vm: RootViewModel = hiltViewModel()) {
 
     val dark = (profile?.appearance ?: Appearance.SYSTEM).isDark(isSystemInDarkTheme())
     SystemBarIcons(dark)
-    FoliaTheme(preset = profile?.theme ?: ThemePreset.TEAL, dark = dark) {
+    FoliaTheme(brandColor = profile?.brandColor ?: BrandSwatches.DEFAULT, dark = dark) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val loaded = profile ?: return@Box
             val active = session
             // Text outside a Scaffold/Surface (e.g. the lock screen) takes the theme's ink, not black.
-            CompositionLocalProvider(
-                LocalTerms provides loaded.terminology.resolve(),
-                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
-            ) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
                 if (active == null) {
                     LockedGraph()
                 } else {

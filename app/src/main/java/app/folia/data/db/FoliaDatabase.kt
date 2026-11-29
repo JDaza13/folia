@@ -18,7 +18,7 @@ import androidx.room.TypeConverters
         SessionServiceEntity::class,
         PhotoEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         // v2 adds people, custom_fields and person_field_values (new tables only).
@@ -28,6 +28,7 @@ import androidx.room.TypeConverters
         // v4 (sessions + service catalog) is a manual migration: see [MIGRATION_3_4].
         // v5 adds the light/dark appearance to the business profile.
         AutoMigration(from = 4, to = 5),
+        // v6 (main color instead of theme presets, no terminology) is manual: [MIGRATION_5_6].
     ],
 )
 @TypeConverters(Converters::class)
@@ -42,6 +43,6 @@ abstract class FoliaDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "folia.db"
-        val MIGRATIONS = arrayOf(MIGRATION_3_4)
+        val MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_5_6)
     }
 }

@@ -71,3 +71,26 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("UPDATE activity_log SET entity_type = 'session' WHERE entity_type = 'note'")
     }
 }
+
+/**
+ * v5 → v6: the business profile keeps one main color instead of a theme preset, and loses the
+ * terminology choice. Each old preset maps to its own main color, so the look doesn't change.
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `business_profile_v6` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, " +
+                "`brand_color` INTEGER NOT NULL DEFAULT -15763858, `auto_lock_minutes` INTEGER NOT NULL, " +
+                "`updated_at` INTEGER NOT NULL, `appearance_id` TEXT NOT NULL DEFAULT 'system', PRIMARY KEY(`id`))",
+        )
+        // Teal #0F766E, rose #A8435E, slate #334155, forest #3F6B3A as signed ARGB ints.
+        db.execSQL(
+            "INSERT INTO business_profile_v6 (id, name, brand_color, auto_lock_minutes, updated_at, appearance_id) " +
+                "SELECT id, name, CASE theme_id WHEN 'rose' THEN -5749922 WHEN 'slate' THEN -13418155 " +
+                "WHEN 'forest' THEN -12620998 ELSE -15763858 END, auto_lock_minutes, updated_at, appearance_id " +
+                "FROM business_profile",
+        )
+        db.execSQL("DROP TABLE business_profile")
+        db.execSQL("ALTER TABLE business_profile_v6 RENAME TO business_profile")
+    }
+}

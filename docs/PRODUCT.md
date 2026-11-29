@@ -22,7 +22,7 @@ Phone layout first; tablets use the same screens with adaptive grids.
    (avatar initials + color, name, role). Link "Manage employees". Language chips.
 2. **Manage employees** — list (active first, then "Inactive"), tap to edit in a bottom
    sheet: name, role/title (free text, optional), avatar color, active switch.
-3. **People list** (home) — title = terminology plural; search by name or ID; rows with
+3. **People list** (home) — title "Clients"; search by name or ID; rows with
    initials avatar, name, "F · 34 y · ID 1029", last updated, number of sessions; extended FAB
    "New <person>". Top bar: current employee avatar + lock icon (tap = lock), overflow menu
    (Employees, Settings).
@@ -49,12 +49,14 @@ Phone layout first; tablets use the same screens with adaptive grids.
 8. **Gallery** — all photos of the person grouped by month, 3-column grid, filter chips by
    service; tapping opens the photo with a bar linking to its session. Later: side-by-side
    Before/After of the same service.
-9. **Settings** — business name, theme preset, appearance (Automatic = follow the device / Light /
-   Dark; every preset has a dark palette), terminology, language, auto-lock minutes,
+9. **Settings** — business name, **main color** (round swatches with a check, plus "Custom" →
+   color picker: hue + intensity sliders, hex code, live light/dark preview; the whole palette
+   is derived from it with readable contrast), **appearance** (segmented button with icons:
+   Automatic = follow the device / Light / Dark), language, auto-lock minutes,
    **Services** (catalog editor: add, rename, reorder, deactivate — never delete, so old
    sessions keep their label).
 
-Mockup palette (Clinic teal preset): primary #0F766E, primary container #E0F0EE, ink #14202B,
+Mockup palette (default main color, clinic teal): primary #0F766E, primary container #E0F0EE, ink #14202B,
 muted #5B6670, ground #F6F7F9, outline #D5DAE0, allergy chip bg #FDECEA / text #9B1C1C.
 Mockups used IBM Plex Sans; the app currently uses the system font (bundling fonts per
 business profile is a later item).
@@ -113,8 +115,9 @@ Keystore. Optional nightly WorkManager export to a chosen folder. Forgotten pass
 unrecoverable; say so in the UI.
 
 ## Theming / white-label
-- Now: in-app business profile (theme preset, terminology, name). Later: logo image, custom
-  seed color (generate scheme from seed), bundled font choice, export/import of the profile.
+- Now: in-app business profile (name, main color, light/dark). Wording is fixed to "clients"
+  until per-company config is decided. Later: logo image, bundled font choice, export/import of
+  the profile.
 - Later: Gradle product flavors to ship a separate branded app per client (own icon, name,
   applicationId, preloaded profile).
 

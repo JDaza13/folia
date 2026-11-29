@@ -85,7 +85,6 @@ import app.folia.data.repository.PersonRepository
 import app.folia.data.repository.SavePersonResult
 import app.folia.ui.common.SectionHeader
 import app.folia.ui.photos.AvatarEditor
-import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -188,8 +187,6 @@ fun PersonEditScreen(
     onSaved: (id: Long, wasNew: Boolean) -> Unit,
     vm: PersonEditViewModel = hiltViewModel(),
 ) {
-    val terms = LocalTerms.current
-    val person = terms.personOne.lowercase()
     val draft = vm.draft
     val today = LocalDate.now()
     val errors = vm.errors(today)
@@ -216,8 +213,8 @@ fun PersonEditScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (draft.isNew) stringResource(R.string.people_new, person)
-                        else stringResource(R.string.person_edit_title, person),
+                        if (draft.isNew) stringResource(R.string.people_new)
+                        else stringResource(R.string.person_edit_title),
                     )
                 },
                 navigationIcon = {
@@ -307,7 +304,7 @@ fun PersonEditScreen(
                     label = required(stringResource(R.string.person_id_number)),
                     error = when {
                         PersonField.ID_NUMBER in errors -> stringResource(R.string.person_error_required)
-                        vm.duplicateId -> stringResource(R.string.person_error_duplicate_id, person)
+                        vm.duplicateId -> stringResource(R.string.person_error_duplicate_id)
                         else -> null
                     },
                     capitalization = KeyboardCapitalization.Characters,

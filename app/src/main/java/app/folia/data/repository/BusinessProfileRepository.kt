@@ -2,8 +2,6 @@ package app.folia.data.repository
 
 import app.folia.core.model.BusinessProfile
 import app.folia.core.model.Appearance
-import app.folia.core.model.Terminology
-import app.folia.core.model.ThemePreset
 import app.folia.data.db.BusinessProfileDao
 import app.folia.data.db.BusinessProfileEntity
 import kotlinx.coroutines.flow.Flow
@@ -27,8 +25,7 @@ class BusinessProfileRepository @Inject constructor(
         dao.upsert(
             BusinessProfileEntity(
                 name = updated.name.trim(),
-                themeId = updated.theme.id,
-                terminologyId = updated.terminology.id,
+                brandColor = updated.brandColor,
                 autoLockMinutes = updated.autoLockMinutes,
                 appearanceId = updated.appearance.id,
                 updatedAt = System.currentTimeMillis(),
@@ -40,8 +37,7 @@ class BusinessProfileRepository @Inject constructor(
 
 private fun BusinessProfileEntity.toModel() = BusinessProfile(
     name = name,
-    theme = ThemePreset.fromId(themeId),
-    terminology = Terminology.fromId(terminologyId),
+    brandColor = brandColor,
     autoLockMinutes = autoLockMinutes,
     appearance = Appearance.fromId(appearanceId),
 )

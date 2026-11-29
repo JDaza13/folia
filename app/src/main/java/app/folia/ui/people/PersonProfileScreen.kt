@@ -73,7 +73,6 @@ import app.folia.ui.common.SectionHeader
 import app.folia.ui.sessions.Gallery
 import app.folia.ui.sessions.Timeline
 import app.folia.ui.sessions.caption
-import app.folia.ui.theme.LocalTerms
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -145,7 +144,6 @@ fun PersonProfileScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val timeline by vm.timeline.collectAsStateWithLifecycle()
     val photos by vm.photos.collectAsStateWithLifecycle()
-    val terms = LocalTerms.current
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -205,7 +203,7 @@ fun PersonProfileScreen(
             ProfileState.Loading -> Unit
             ProfileState.Missing -> if (!vm.deleting) {
                 Text(
-                    stringResource(R.string.person_not_found, terms.personOne.lowercase()),
+                    stringResource(R.string.person_not_found),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(padding).padding(32.dp),
                 )

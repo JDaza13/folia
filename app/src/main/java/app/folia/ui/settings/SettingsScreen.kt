@@ -54,16 +54,11 @@ import androidx.lifecycle.viewModelScope
 import app.folia.R
 import app.folia.core.model.Appearance
 import app.folia.core.model.BusinessProfile
-import app.folia.core.model.Terminology
-import app.folia.core.model.ThemePreset
 import app.folia.data.repository.BusinessProfileRepository
 import app.folia.data.repository.ServiceRepository
 import kotlinx.coroutines.flow.map
 import app.folia.ui.common.LanguageChips
 import app.folia.ui.common.SectionHeader
-import app.folia.ui.theme.brand
-import app.folia.ui.theme.labelRes
-import app.folia.ui.theme.manyRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -95,8 +90,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setName(name: String) = update { it.copy(name = name.trim()) }
-    fun setTheme(theme: ThemePreset) = update { it.copy(theme = theme) }
-    fun setTerminology(t: Terminology) = update { it.copy(terminology = t) }
+    fun setBrandColor(color: Int) = update { it.copy(brandColor = color) }
     fun setAutoLock(minutes: Int) = update { it.copy(autoLockMinutes = minutes) }
     fun setAppearance(a: Appearance) = update { it.copy(appearance = a) }
 }
@@ -150,41 +144,19 @@ fun SettingsScreen(onBack: () -> Unit, onServices: () -> Unit, vm: SettingsViewM
                     .onFocusChanged { if (!it.isFocused) vm.setName(name) },
             )
 
-            Setting(stringResource(R.string.settings_theme)) {
-                ThemePreset.entries.forEach { preset ->
-                    FilterChip(
-                        selected = loaded.theme == preset,
-                        onClick = { vm.setTheme(preset) },
-                        label = { Text(stringResource(preset.labelRes)) },
-                        leadingIcon = {
-                            Surface(shape = CircleShape, color = preset.brand.primary, modifier = Modifier.size(16.dp)) {}
-                        },
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(stringResource(R.string.settings_brand_color))
+                BrandColorPicker(selected = loaded.brandColor, onSelect = vm::setBrandColor)
+                Text(
+                    stringResource(R.string.settings_brand_color_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
-            Setting(stringResource(R.string.settings_appearance)) {
-                listOf(
-                    Appearance.SYSTEM to R.string.appearance_system,
-                    Appearance.LIGHT to R.string.appearance_light,
-                    Appearance.DARK to R.string.appearance_dark,
-                ).forEach { (a, label) ->
-                    FilterChip(
-                        selected = loaded.appearance == a,
-                        onClick = { vm.setAppearance(a) },
-                        label = { Text(stringResource(label)) },
-                    )
-                }
-            }
-
-            Setting(stringResource(R.string.settings_terminology)) {
-                Terminology.entries.forEach { t ->
-                    FilterChip(
-                        selected = loaded.terminology == t,
-                        onClick = { vm.setTerminology(t) },
-                        label = { Text(stringResource(t.manyRes)) },
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(stringResource(R.string.settings_appearance))
+                AppearancePicker(selected = loaded.appearance, onSelect = vm::setAppearance)
             }
 
             ListItem(

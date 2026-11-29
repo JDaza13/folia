@@ -30,8 +30,8 @@ data class EmployeeEntity(
 data class BusinessProfileEntity(
     @PrimaryKey val id: Int = SINGLETON_ID,
     val name: String = "",
-    @ColumnInfo(name = "theme_id") val themeId: String = "teal",
-    @ColumnInfo(name = "terminology_id") val terminologyId: String = "patient",
+    /** Main color, ARGB (default: clinic teal #0F766E). */
+    @ColumnInfo(name = "brand_color", defaultValue = "-15763858") val brandColor: Int = -15763858,
     @ColumnInfo(name = "auto_lock_minutes") val autoLockMinutes: Int = 5,
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0,
     /** [app.folia.core.model.Appearance] id. */
