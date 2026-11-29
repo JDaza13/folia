@@ -41,8 +41,9 @@ import java.io.File
  *
  * **The rule:** keep a golden file for the current schema and format, and never delete or
  * regenerate an old one. A schema or format bump makes [goldenFiles_coverTheCurrentVersionAndAreAllTested]
- * fail until the bump's PR adds the file for its new version, so the outgoing version's file is
- * always there before a bump lands. Each golden file gets its own test below, which checks what
+ * fail until the bump's PR adds the file for its new version (and the unit test
+ * `GoldenBackupFileTest`, so CI catches it too), so the outgoing version's file is always there
+ * before a bump lands. Each golden file gets its own test below, which checks what
  * the current app must show after restoring it (migrated values, if the schema has moved on).
  * If the generator's rows change, keep the older tests' expected values as they were.
  *
