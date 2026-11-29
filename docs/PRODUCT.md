@@ -107,12 +107,21 @@ All tables carry `created_at`, `updated_at`, `created_by`, `updated_by` (employe
   role permissions (implement `AccessPolicy` using `access_level`).
 
 ## Backup (phase 6)
-OS backup can't work (Keystore keys never leave the device), so Folia exports its own file:
-encrypted DB file + encrypted photo files as-is + the DB passphrase and photo keyset wrapped
-with a key derived from a user-chosen backup password (Argon2id/scrypt → AES-GCM). Saved via
-the Storage Access Framework (USB, SD, Drive…). Restore re-wraps keys with the new device's
-Keystore. Optional nightly WorkManager export to a chosen folder. Forgotten password = backup
-unrecoverable; say so in the UI.
+OS backup can't work (Keystore keys never leave the device), so Folia writes its own file.
+**Built (engine, no UI yet):** `BackupManager` (`data/backup/`) + format in
+`core/backup/BackupFormat.kt`. A `.folia` file is a ZIP: `manifest.json` (format, schema
+version, photo count, KDF params, sealed keys — no personal data), `database.db` (SQLCipher,
+random backup key), `photos/*.enc` (Tink streaming AEAD, random backup keyset). The two backup
+keys are sealed with AES-256-GCM under a key from the backup password (PBKDF2-HMAC-SHA256,
+600k iterations; Android has no built-in Argon2/scrypt); the manifest header is bound into the
+GCM tag. Device keys never leave the device: export re-encrypts for the backup keys, restore
+re-encrypts for the new device's keys, so a backup moves between devices. Restore verifies the
+password and the whole file, stages everything, then swaps the DB and photos and needs an app
+restart; an older backup is migrated by Room on the next open, a newer one is refused. Works on
+plain streams, so a local file, Google Drive and test fixtures share the code.
+**Next:** Google sign-in + Drive upload/download of the same stream (`drive.file` scope only),
+backup/restore screens (password twice, "forgotten password = unrecoverable" warning),
+optional nightly WorkManager backup.
 
 ## Theming / white-label
 - Now: in-app business profile (name, main color, light/dark). Wording is fixed to "clients"

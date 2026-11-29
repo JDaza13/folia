@@ -18,7 +18,7 @@ import androidx.room.TypeConverters
         SessionServiceEntity::class,
         PhotoEntity::class,
     ],
-    version = 6,
+    version = FoliaDatabase.VERSION,
     exportSchema = true,
     autoMigrations = [
         // v2 adds people, custom_fields and person_field_values (new tables only).
@@ -43,6 +43,8 @@ abstract class FoliaDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "folia.db"
+        /** Schema version; bump it (and add a migration) on every change. */
+        const val VERSION = 6
         val MIGRATIONS = arrayOf(MIGRATION_3_4, MIGRATION_5_6)
     }
 }

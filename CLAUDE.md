@@ -54,7 +54,19 @@ model, photo/backup design and security decisions.
    service, pinned remark on the profile. Code type `ServiceSession` (never collide with
    `SessionManager`). DB v4, manual `MIGRATION_3_4` (`data/db/Migrations.kt`) turns each old
    note into a session. The word "note" survives only in that migration and old schemas.
-6. Encrypted backup/restore file (password-wrapped keys), then optional PINs/roles
+6. 🟡 Backup: ✅ encrypted `.folia` export/restore engine (`data/backup/BackupManager.kt`, format in
+   `core/backup/`), debug adb hook. Still to do: Google Drive (sign-in + upload/download of the
+   same stream), backup/restore UI, nightly backup. Then optional PINs/roles.
+
+## Test fixtures with backups (debug builds only)
+`src/debug` adds an adb-only receiver (needs the shell's DUMP permission; absent from release).
+Files live in `/sdcard/Android/data/app.folia/files/backups/` (push/pull them with adb):
+```
+adb shell am broadcast -a app.folia.debug.BACKUP_EXPORT -n app.folia/.debug.BackupDebugReceiver --es file mai-demo.folia --es password folia-test
+adb shell am broadcast -a app.folia.debug.BACKUP_IMPORT -n app.folia/.debug.BackupDebugReceiver --es file mai-demo.folia --es password folia-test
+```
+Import replaces ALL app data and kills the app process; relaunch it. Result in the broadcast's
+`data` and logcat tag `FoliaBackup`. Keep fixture files out of git (they hold demo data).
 
 ## Building
 Open in Android Studio (Ladybug or newer), JDK 17+, `./gradlew assembleDebug`.

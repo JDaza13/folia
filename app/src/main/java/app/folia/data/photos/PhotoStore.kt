@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,7 +50,7 @@ class PhotoStore @Inject constructor(@ApplicationContext private val context: Co
         @Suppress("DEPRECATION")
         AndroidKeysetManager.Builder()
             .withSharedPref(context, KEYSET_NAME, KEYSET_PREFS)
-            .withKeyTemplate(KeyTemplates.get("AES256_GCM_HKDF_4KB"))
+            .withKeyTemplate(KeyTemplates.get(KEY_TEMPLATE))
             .withMasterKeyUri(MASTER_KEY_URI)
             .build()
             .keysetHandle
@@ -130,16 +131,44 @@ class PhotoStore @Inject constructor(@ApplicationContext private val context: Co
     private fun decrypt(fileName: String): ByteArray =
         aead.newDecryptingStream(FileInputStream(File(dir, fileName)), fileName.toByteArray()).use { it.readBytes() }
 
+    // ---- backups (see BackupManager) -------------------------------------------------
+
+    /** Every stored photo and avatar file. */
+    fun storedFiles(): List<File> = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".enc") }.orEmpty()
+
+    /** Plain image bytes of a stored file, streamed. */
+    fun openDecrypted(file: File): InputStream =
+        aead.newDecryptingStream(FileInputStream(file), file.name.toByteArray())
+
+    /** An empty folder to restore photos into before they replace the live ones. */
+    fun newStagingDir(): File = File(context.filesDir, STAGING_DIR).apply { deleteRecursively(); mkdirs() }
+
+    /** Encrypts [plain] with this device's keys as [name] inside [target]. */
+    fun encryptInto(target: File, name: String, plain: InputStream) {
+        aead.newEncryptingStream(FileOutputStream(File(target, name)), name.toByteArray()).use { plain.copyTo(it) }
+    }
+
+    /** Swaps the live photos for [staged] (a restore). */
+    fun replaceAllWith(staged: File) {
+        cache.evictAll()
+        val old = File(context.filesDir, "photos_old").apply { deleteRecursively() }
+        if (dir.exists()) check(dir.renameTo(old)) { "Could not move the old photos" }
+        check(staged.renameTo(dir)) { "Could not put the restored photos in place" }
+        old.deleteRecursively()
+    }
+
     private fun rotate(bitmap: Bitmap, degrees: Int): Bitmap {
         if (degrees % 360 == 0) return bitmap
         val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
-    private companion object {
-        const val DIR = "photos"
-        const val KEYSET_NAME = "folia_photo_keyset"
-        const val KEYSET_PREFS = "folia_photo_keys"
-        const val MASTER_KEY_URI = "android-keystore://folia_photo_master_key"
+    companion object {
+        const val KEY_TEMPLATE = "AES256_GCM_HKDF_4KB"
+        private const val STAGING_DIR = "photos_restore"
+        private const val DIR = "photos"
+        private const val KEYSET_NAME = "folia_photo_keyset"
+        private const val KEYSET_PREFS = "folia_photo_keys"
+        private const val MASTER_KEY_URI = "android-keystore://folia_photo_master_key"
     }
 }
