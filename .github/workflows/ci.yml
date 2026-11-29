@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its older run. On main, push and scheduled runs share the
+# group, so they queue instead: a scheduled run must not cancel a build of a new commit.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
