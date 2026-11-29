@@ -15,6 +15,7 @@ import app.folia.data.db.SessionServiceEntity
 import app.folia.data.db.SessionServiceRow
 import app.folia.data.photos.PhotoStore
 import app.folia.data.security.DatabaseKeyProvider
+import app.folia.testing.BackupFiles
 import app.folia.testing.TestDevice
 import app.folia.testing.assertImage
 import app.folia.testing.solidImage
@@ -37,7 +38,7 @@ import kotlin.random.Random
 /**
  * Backup export and restore end to end, on real SQLCipher databases and Tink photo files.
  * Each simulated device is a [TestDevice] with its own sandbox, so the app's own data on the
- * emulator is never read or replaced.
+ * emulator is never read or replaced. Backups made at older schema versions: [OlderSchemaRestoreTest].
  */
 @RunWith(AndroidJUnit4::class)
 class BackupManagerTest {
@@ -138,6 +139,30 @@ class BackupManagerTest {
             target.backups().restore(ByteArrayInputStream(Random(42).nextBytes(4096)), PASSWORD.copyOf())
             fail("restore should refuse a file that isn't a backup")
         } catch (e: BackupException.NotABackup) {
+            // expected
+        }
+
+        assertEquals(before, target.fileTree())
+        assertEquals(listOf(existing), target.db.personDao().observeActive().first())
+    }
+
+    @Test
+    fun restoreOfABackupFromANewerSchema_isRefusedAndLeavesTheDeviceAsItWas() = runBlocking<Unit> {
+        val newer = FoliaDatabase.VERSION + 1
+        // Restore must refuse it from the manifest alone, so the database inside is never read.
+        val bytes = BackupFiles.write(
+            PASSWORD.copyOf(), schemaVersion = newer, database = Random(7).nextBytes(4096), databaseKey = Random(8).nextBytes(32),
+        )
+
+        val target = newDevice()
+        val existing = target.seedUnrelatedPerson()
+        val before = target.fileTree()
+        assertEquals("inspect still reads it, so the app can say why", newer, target.backups().inspect(ByteArrayInputStream(bytes)).schemaVersion)
+
+        try {
+            target.backups().restore(ByteArrayInputStream(bytes), PASSWORD.copyOf())
+            fail("restore should refuse a backup from a newer schema")
+        } catch (e: BackupException.TooNew) {
             // expected
         }
 
