@@ -8,18 +8,55 @@ delete them here when done.
 
 ### 1. Google Drive backups
 The encrypted `.folia` engine is done (`data/backup/BackupManager.kt`, format in
-`core/backup/BackupFormat.kt`); Drive only moves the same stream.
+`core/backup/BackupFormat.kt`). Each export is a **full** backup: the database plus every photo,
+re-encrypted with fresh keys every time. That's right for a manual export and for moving to a
+new tablet, but not for nightly Drive backups.
+
+**Is Drive feasible for a regular business? Yes, if backups are incremental.** Photos are
+almost the whole backup and they keep piling up, while the database stays small. For scale:
+a business with ~100 clients and a few employees, 3–5 photos per session at ~0.5 MB each,
+reaches a few GB of photos within two years (more with weekly sessions), against ~10 MB of
+database. Uploading all of that every night would take hours on a normal connection, and a
+free Google account (15 GB) would hold only a couple of copies. Uploading only what changed
+keeps nightly backups to a few MB.
+
+**How to optimize the current backups for Drive:**
+- **Upload each photo once.** A saved photo never changes (new photos get new file names), so
+  Drive keeps one encrypted file per photo (`photos/<name>.enc`) and a night uploads only the
+  photos Drive doesn't have yet.
+- **Back up the database as small snapshots.** Each run uploads a snapshot (database +
+  manifest, ~10 MB) to `snapshots/<business> <yyyy-MM-dd HH.mm>.folia-db`; its manifest lists
+  the photo names it needs.
+- **Keep one backup key for Drive photos.** Today every export creates fresh keys, which would
+  force re-uploading every photo. A stable photo keyset, created once and sealed with the backup
+  password (like today's keys), lets photos be reused across runs. Changing the password
+  re-seals the keyset; it doesn't re-upload photos.
+- **Retention by snapshot, not by full copy.** Keep many cheap snapshots (e.g. 14 nightly +
+  6 monthly), then delete photos no remaining snapshot lists (this is also where the purge
+  job's deletions reach Drive).
+- **Restore** downloads one snapshot and the photos it lists, then reuses `restore()`'s
+  verify-stage-swap path. Needs ~2× the photo space free on the tablet while staging.
+- **Don't spend effort compressing.** Photos are already JPEG and encrypted, so the ZIP
+  already stores them without compression; the savings come from not re-uploading.
+- It's a new backup format version (the `.folia` file stays as is); write it down in
+  `PRODUCT.md` and add a golden backup for it, as for any format change.
+
 - [ ] **Google sign-in** with Credential Manager + the Drive REST API, scope **`drive.file`
       only** (the app sees just the files it created). Broader scopes need Google's security
       review (weeks). Needs a Google Cloud project, OAuth consent screen and the app's SHA-1s
       (debug + release keystores).
-- [ ] **Upload**: `BackupManager.export()` straight into a resumable Drive upload (no full copy
-      on disk), into a "Folia backups" folder. Name: `<business> <yyyy-MM-dd HH.mm>.folia`.
-- [ ] **List and download**: show Drive backups (date, size, schema version from
-      `BackupManager.inspect()`), download into `restore()`.
-- [ ] **Retention**: keep the last N backups (e.g. 14), delete older ones the app created.
+- [ ] **Incremental engine** (optimizations above): stable Drive photo keyset, snapshot =
+      database + manifest with its photo list, upload only missing photos (resumable uploads),
+      list snapshots (date, schema version), restore one snapshot.
+- [ ] **Retention**: prune snapshots (e.g. 14 nightly + 6 monthly), then photos no snapshot
+      needs.
 - [ ] **Nightly automatic backup** with WorkManager (charging + unmetered network), using a
       password stored only as a Keystore-wrapped secret; show "last backup: …" in Settings.
+- [ ] **First upload** for a business already using the app can be GBs: run it on Wi-Fi
+      while charging, resumable, with progress shown; later nights are small.
+- [ ] Check **ZIP64** on Android for full `.folia` exports over 4 GB (a busy business can get
+      there); test a > 4 GB export and restore.
+- [ ] Confirm the ~0.5 MB per photo with real camera photos on the client's tablet.
 - [ ] **Backup screens** (Settings → Backups): connect/disconnect Google account, back up
       now, restore (with "this replaces everything on this tablet" confirmation), password
       entered twice, clear warning: *forgotten password = backup cannot be recovered*.
@@ -27,7 +64,7 @@ The encrypted `.folia` engine is done (`data/backup/BackupManager.kt`, format in
       with `ActivityLogger`.
 - [ ] **Client OK in writing**: backups put (encrypted) health data in Google Drive, which
       bends the "everything stays on the device" rule. Ley 1581 de 2012 consent/wording.
-- [ ] Also offer **save to a file** (Storage Access Framework: USB, SD card) for clinics
+- [ ] Also offer **save to a file** (Storage Access Framework: USB, SD card) for businesses
       without a Google account.
 
 ### 2. Delivery to the client
