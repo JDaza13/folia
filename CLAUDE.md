@@ -74,13 +74,24 @@ Import replaces ALL app data and kills the app process; relaunch it. Result in t
 Open in Android Studio (Ladybug or newer), JDK 17+, `./gradlew assembleDebug`.
 Run unit tests with `./gradlew testDebugUnitTest`.
 Room schemas are exported to `app/schemas/` — commit them; write a migration for every
-version bump.
+version bump, plus a case for it in `MigrationTest` (its all-versions test fails if a step is missing).
+
+Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip) run on an
+emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
+`ANDROID_SERIAL=emulator-5554`). They never touch the app's real data: migrations use their own
+database names, and anything that needs files, keys or `folia.db` runs in a `SandboxContext`
+(`androidTest/.../testing/`), one per simulated device. Write new tests the same way.
+`gradle.properties` keeps the app installed after the run, so emulator demo data and fixtures survive.
+
+CI (`.github/workflows/ci.yml`) runs `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug`
+on pushes to main and on every PR. It doesn't run the instrumented tests; run them locally.
 
 Phase 1 was written without being able to compile (no Android SDK where it was authored).
 If something fails to build, fix the code rather than downgrading the architecture, and
 keep dependency versions in `gradle/libs.versions.toml`.
 
 ## Workflow
-- Small commits per feature; build (`assembleDebug`) and run unit tests before committing.
+- Small commits per feature; build (`assembleDebug`) and run unit tests before committing, plus
+  the instrumented tests when touching the database, backups or photos.
 - Verify UI changes on an emulator or device (install with `./gradlew installDebug`).
 - New screens follow the mockup specs in `docs/PRODUCT.md`.
