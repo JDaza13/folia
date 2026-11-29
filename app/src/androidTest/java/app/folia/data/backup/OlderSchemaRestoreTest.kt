@@ -50,7 +50,8 @@ import java.io.File
  * the version that just became old.
  *
  * Only the schema axis is pinned: the file is built with today's format code, so a format change
- * that makes existing files unreadable would still pass here.
+ * that makes existing files unreadable would still pass here. [GoldenBackupTest] covers that axis
+ * with files a real export wrote.
  */
 @RunWith(Parameterized::class)
 class OlderSchemaRestoreTest(private val version: Int) {
