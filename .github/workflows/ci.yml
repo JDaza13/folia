@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+    # Docs-only PRs skip the build. Safe while this check isn't required on main: if it
+    # becomes required, skip inside the job instead, or docs PRs wait forever for it.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   # GitHub drops caches unused for 7 days, and PR runs only read main's Gradle cache. A
   # weekly run on main keeps it alive, so the first PR after a quiet week isn't a cold
   # 4-6 minute build.
