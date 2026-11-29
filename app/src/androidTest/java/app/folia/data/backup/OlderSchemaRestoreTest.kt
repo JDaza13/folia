@@ -42,8 +42,15 @@ import java.io.File
  * restores it on a fresh [TestDevice] and opens the app's database, which migrates it. Every
  * record and photo must come through.
  *
+ * Real backups start at [FIRST_BACKUP_SCHEMA]: `.folia` export arrived then, so no app at an
+ * earlier schema made one. Those earlier cases are synthetic, kept because they cost little and
+ * run every migration through a restore.
+ *
  * A schema bump adds a case here by itself, which fails until [seed] and [assertRestored] learn
  * the version that just became old.
+ *
+ * Only the schema axis is pinned: the file is built with today's format code, so a format change
+ * that makes existing files unreadable would still pass here.
  */
 @RunWith(Parameterized::class)
 class OlderSchemaRestoreTest(private val version: Int) {
@@ -78,7 +85,7 @@ class OlderSchemaRestoreTest(private val version: Int) {
         val backup = BackupFiles.write(
             PASSWORD.copyOf(), schemaVersion = version, database = oldDatabase(), databaseKey = backupDatabaseKey,
             photos = if (version >= 3) PHOTOS.mapValues { (_, p) -> solidJpeg(p.color, p.width, p.height) } else emptyMap(),
-            appVersion = "schema $version",
+            appVersion = if (version >= FIRST_BACKUP_SCHEMA) "schema $version" else "synthetic: no app exported at schema $version",
         )
 
         val target = TestDevice().also { device = it }
@@ -305,6 +312,9 @@ class OlderSchemaRestoreTest(private val version: Int) {
 
         /** The newest version [seed] knows how to fill. */
         private const val LAST_SEEDED_VERSION = 5
+
+        /** The first schema an app could export a backup at: `.folia` arrived with schema 6. */
+        const val FIRST_BACKUP_SCHEMA = 6
 
         private val PASSWORD = "folia-test-password".toCharArray()
         private const val CREATED = 1_700_000_000_000L
