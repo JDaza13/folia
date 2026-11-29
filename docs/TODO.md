@@ -34,6 +34,8 @@ The encrypted `.folia` engine is done (`data/backup/BackupManager.kt`, format in
 - [ ] Release signing (keystore stored safely, not in git), versioning, R8 rules check for
       SQLCipher / Tink / Room in the release build.
 - [ ] Install path: Play Console internal testing or private app, or a signed APK.
+- [ ] Release notes: generate a changelog from the commits (they follow `docs/COMMITS.md`),
+      e.g. with release-please, or write them by hand.
 - [ ] Test on the client's actual tablet (camera, photo picker, performance).
 - [ ] Short Spanish user guide + 1–2 h staff training.
 
