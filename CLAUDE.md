@@ -88,7 +88,7 @@ AGP upgrade drops it, the run silently uninstalls the app again and wipes its da
 after any AGP bump check that the app is still installed after a run.
 
 CI (`.github/workflows/ci.yml`) runs `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug`
-on pushes to main, on every PR, and weekly on main (keeps the Gradle cache from expiring).
+on pushes to main, on every PR, and twice a week on main (keeps the Gradle cache from expiring).
 A PR that only changes `docs/` and Markdown passes the check without building.
 It doesn't run the instrumented tests; run them locally.
 
