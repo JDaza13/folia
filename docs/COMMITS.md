@@ -188,7 +188,7 @@ every commit the PR adds, skipping merge commits. The check fails when:
 - the type or scope isn't in the tables above. The script reads them from this file, so adding
   a row is all it takes to allow a new one.
 - the first line doesn't follow `<type>[(<scope>)][!]: <description>`, is over 72 characters,
-  or ends with a full stop.
+  or ends with a full stop or a space.
 - the second line isn't blank.
 - a `BREAKING CHANGE` footer isn't in capitals.
 - a `fixup!`, `squash!` or `amend!` commit is left in. Rebase-merge would keep it as it is.

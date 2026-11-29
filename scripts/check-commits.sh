@@ -58,6 +58,9 @@ check_header() { # <where> <first line>
   if [[ $header == *. ]]; then
     fail "$where" "the first line ends with a full stop"
   fi
+  if [[ $header =~ [[:space:]]$ ]]; then
+    fail "$where" "the first line ends with a space"
+  fi
 }
 
 check_message() { # <where> <full message>
