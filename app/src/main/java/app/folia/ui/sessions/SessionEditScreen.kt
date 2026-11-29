@@ -1,5 +1,6 @@
 package app.folia.ui.sessions
 
+import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -70,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -773,7 +775,9 @@ private fun FollowUpDatePicker(current: LocalDate, notBefore: LocalDate, onDismi
 @Composable
 private fun SessionTimePicker(current: Long, onDismiss: () -> Unit, onPicked: (Long) -> Unit) {
     val local = current.toLocal()
-    val state = rememberTimePickerState(initialHour = local.hour, initialMinute = local.minute, is24Hour = false)
+    // Follow the device's 12/24-hour setting, like the system clock.
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val state = rememberTimePickerState(initialHour = local.hour, initialMinute = local.minute, is24Hour = is24Hour)
     AlertDialog(
         onDismissRequest = onDismiss,
         text = { TimePicker(state = state) },
