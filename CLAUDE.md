@@ -5,6 +5,8 @@ Android tablet/phone. First client: an aesthetics clinic, but nothing may assume
 
 **Read `docs/PRODUCT.md` before building a feature** — it has the approved screens, data
 model, photo/backup design and security decisions.
+Open work and ideas not yet decided live in `docs/TODO.md`; keep it current (tick or remove
+items when they ship).
 
 ## Hard rules
 - **Business-agnostic.** Nothing may assume "clinic": never say "patient"/"paciente" in UI.
