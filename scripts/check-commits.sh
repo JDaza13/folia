@@ -84,11 +84,18 @@ if [[ ${1:-} == --header ]]; then
   checked="the PR title"
 else
   range=${1:-origin/main..HEAD}
+  # Listed up front, not in a process substitution: a range that doesn't resolve (a shallow
+  # fetch, a renamed base branch) must fail the check, not pass with nothing checked.
+  if ! commits=$(git rev-list --no-merges --reverse "$range"); then
+    echo "Could not list the commits in $range; nothing was checked." >&2
+    exit 2
+  fi
   count=0
   while read -r sha; do
+    [[ -n $sha ]] || continue
     count=$((count + 1))
     check_message "commit ${sha:0:7}" "$(git log -1 --format=%B "$sha")"
-  done < <(git rev-list --no-merges --reverse "$range")
+  done <<<"$commits"
   checked="$count commit(s) in $range"
 fi
 
