@@ -82,6 +82,10 @@ emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one 
 database names, and anything that needs files, keys or `folia.db` runs in a `SandboxContext`
 (`androidTest/.../testing/`), one per simulated device. Write new tests the same way.
 `gradle.properties` keeps the app installed after the run, so emulator demo data and fixtures survive.
+That setting (`android.injected.androidTest.leaveApksInstalledAfterRun`) isn't public AGP DSL: if an
+AGP upgrade drops it, the run silently uninstalls the app again and wipes its data, including
+`/sdcard/Android/data/app.folia/`. So pull a safety export to the PC before instrumented runs, and
+after any AGP bump check that the app is still installed after a run.
 
 CI (`.github/workflows/ci.yml`) runs `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug`
 on pushes to main and on every PR. It doesn't run the instrumented tests; run them locally.
