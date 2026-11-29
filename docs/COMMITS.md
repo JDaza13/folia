@@ -39,7 +39,7 @@ Commits that are already on `main` stay as they are; this applies from adoption 
 | `test`     | Tests only: new tests, or test helpers such as `SandboxContext`     |
 | `docs`     | Documentation only: `docs/`, `CLAUDE.md`, KDoc-only changes         |
 | `build`    | Gradle, dependencies, versions, `gradle.properties`, R8 rules       |
-| `ci`       | `.github/workflows`                                                 |
+| `ci`       | `.github/workflows` and the scripts they run (`scripts/check-commits.sh`) |
 | `style`    | Formatting only, no code change                                     |
 | `chore`    | Repo housekeeping that fits nothing above (for example `.gitignore`) |
 | `revert`   | Undoing an earlier commit (see [Reverts](#reverts))                 |
