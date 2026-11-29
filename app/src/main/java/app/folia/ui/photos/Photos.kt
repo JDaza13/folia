@@ -26,6 +26,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -250,36 +254,97 @@ private fun CameraDialog(onCaptured: (Bitmap, Int) -> Unit, onDismiss: () -> Uni
     }
 }
 
-/** Full-screen photo with an optional action (e.g. "View session"). */
+/** One page of the [PhotoViewer]: the image plus what to show above it. */
+data class ViewerPhoto(
+    val fileName: String,
+    val caption: String? = null,
+    val subtitle: String? = null,
+    val badge: (@Composable (Modifier) -> Unit)? = null,
+)
+
+/** Full-screen single photo (e.g. in the editor). */
 @Composable
-fun PhotoViewer(fileName: String, caption: String?, actionLabel: String?, onAction: () -> Unit, onDismiss: () -> Unit) {
+fun PhotoViewer(fileName: String, caption: String?, actionLabel: String?, onAction: () -> Unit, onDismiss: () -> Unit) =
+    PhotoViewer(listOf(ViewerPhoto(fileName, caption)), 0, actionLabel, { onAction() }, onDismiss)
+
+/**
+ * Full-screen carousel: swipe left/right (Compose's HorizontalPager) or use the side arrows to
+ * move between [photos]. The top bar shows the current photo's caption, its position and an
+ * optional action for that photo (e.g. "View session").
+ */
+@Composable
+fun PhotoViewer(
+    photos: List<ViewerPhoto>,
+    startIndex: Int,
+    actionLabel: String?,
+    onAction: (index: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (photos.isEmpty()) return
+    val pager = rememberPagerState(initialPage = startIndex.coerceIn(0, photos.lastIndex)) { photos.size }
+    val scope = rememberCoroutineScope()
+    val current = photos[pager.currentPage.coerceIn(0, photos.lastIndex)]
+    val white = IconButtonDefaults.iconButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = 0.3f))
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().safeDrawingPadding().padding(horizontal = 8.dp),
             ) {
-                IconButton(onClick = onDismiss, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)) {
+                IconButton(onClick = onDismiss, colors = white) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
                 }
-                Text(
-                    caption.orEmpty(),
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(current.caption.orEmpty(), color = Color.White, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                    val position = if (photos.size > 1) stringResource(R.string.photo_position, pager.currentPage + 1, photos.size) else null
+                    val line = listOfNotNull(current.subtitle, position).joinToString(" · ")
+                    if (line.isNotEmpty()) {
+                        Text(line, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if (actionLabel != null) {
-                    TextButton(onClick = onAction) { Text(actionLabel, color = Color.White) }
+                    TextButton(onClick = { onAction(pager.currentPage) }) { Text(actionLabel, color = Color.White) }
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                EncryptedImage(
-                    fileName,
-                    maxEdge = 2000,
-                    contentScale = ContentScale.Fit,
-                    placeholder = Color.Black,
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                HorizontalPager(
+                    state = pager,
+                    beyondViewportPageCount = 1, // decrypt the neighbours ahead of the swipe
+                    key = { photos[it].fileName },
                     modifier = Modifier.fillMaxSize(),
-                )
+                ) { page ->
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        EncryptedImage(
+                            photos[page].fileName,
+                            maxEdge = 2000,
+                            contentScale = ContentScale.Fit,
+                            placeholder = Color.Black,
+                            contentDescription = photos[page].caption,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        photos[page].badge?.invoke(Modifier.align(Alignment.BottomStart).padding(16.dp))
+                    }
+                }
+                if (photos.size > 1) {
+                    IconButton(
+                        onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                        enabled = pager.currentPage > 0,
+                        colors = white,
+                        modifier = Modifier.align(Alignment.CenterStart).padding(8.dp)
+                            .background(Color.Black.copy(alpha = 0.35f), CircleShape),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.photo_previous))
+                    }
+                    IconButton(
+                        onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                        enabled = pager.currentPage < photos.lastIndex,
+                        colors = white,
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(8.dp)
+                            .background(Color.Black.copy(alpha = 0.35f), CircleShape),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.photo_next))
+                    }
+                }
             }
         }
     }

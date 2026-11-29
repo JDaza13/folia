@@ -219,5 +219,8 @@
     <string name="photo_stage_set">Marcar antes / después</string>
     <string name="gallery_filter_all">Todas</string>
     <string name="photo_open">Ver foto</string>
+    <string name="photo_position">%1$d de %2$d</string>
+    <string name="photo_previous">Foto anterior</string>
+    <string name="photo_next">Foto siguiente</string>
     <string name="photo_gallery_empty">Aún no hay fotos.</string>
 </resources>

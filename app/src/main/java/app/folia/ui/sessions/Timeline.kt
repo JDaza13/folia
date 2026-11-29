@@ -54,6 +54,7 @@ import app.folia.core.model.ServiceSession
 import app.folia.core.model.Photo
 import app.folia.ui.photos.EncryptedImage
 import app.folia.ui.photos.PhotoViewer
+import app.folia.ui.photos.ViewerPhoto
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -100,10 +101,11 @@ fun Timeline(
             }
         }
     }
+    // Swipe through the photos of that session.
     viewing?.let { (photo, session) ->
         PhotoViewer(
-            fileName = photo.fileName,
-            caption = session.caption(),
+            photos = session.photos.map { it.toViewer(session) },
+            startIndex = session.photos.indexOf(photo).coerceAtLeast(0),
             actionLabel = stringResource(R.string.photo_view_session),
             onAction = { viewing = null; onOpenSession(session.id) },
             onDismiss = { viewing = null },
@@ -267,16 +269,26 @@ fun Gallery(photos: List<Photo>, sessions: List<ServiceSession>, onOpenSession: 
             }
         }
     }
+    // Swipe through every photo currently shown (respecting the service filter), in grid order.
     viewing?.let { photo ->
         PhotoViewer(
-            fileName = photo.fileName,
-            caption = byId[photo.sessionId]?.caption(),
+            photos = shown.map { it.toViewer(byId[it.sessionId]) },
+            startIndex = shown.indexOf(photo).coerceAtLeast(0),
             actionLabel = stringResource(R.string.photo_view_session),
-            onAction = { viewing = null; onOpenSession(photo.sessionId) },
+            onAction = { i -> viewing = null; onOpenSession(shown[i].sessionId) },
             onDismiss = { viewing = null },
         )
     }
 }
+
+/** A carousel page: the session's services as caption, its date, and the before/after badge. */
+@Composable
+private fun Photo.toViewer(session: ServiceSession?): ViewerPhoto = ViewerPhoto(
+    fileName = fileName,
+    caption = session?.caption() ?: stringResource(R.string.session_untitled),
+    subtitle = session?.let { formatDateTime(it.occurredAt) },
+    badge = { m -> StageBadge(stage, m) },
+)
 
 @Composable
 private fun Empty(text: String, modifier: Modifier) {

@@ -103,6 +103,7 @@ import app.folia.ui.people.rememberDateFormatter
 import app.folia.ui.photos.EncryptedImage
 import app.folia.ui.photos.PhotoViewer
 import app.folia.ui.photos.SavingPhotosIndicator
+import app.folia.ui.photos.ViewerPhoto
 import app.folia.ui.photos.rememberPhotoSources
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -525,7 +526,14 @@ fun SessionEditScreen(onClose: () -> Unit, vm: SessionEditViewModel = hiltViewMo
         }
     }
     viewing?.let { file ->
-        PhotoViewer(file, caption = null, actionLabel = null, onAction = {}, onDismiss = { viewing = null })
+        val strip = vm.photos.toList()
+        PhotoViewer(
+            photos = strip.map { p -> ViewerPhoto(p.fileName, badge = { m -> StageBadge(p.stage, m) }) },
+            startIndex = strip.indexOfFirst { it.fileName == file }.coerceAtLeast(0),
+            actionLabel = null,
+            onAction = {},
+            onDismiss = { viewing = null },
+        )
     }
 }
 
