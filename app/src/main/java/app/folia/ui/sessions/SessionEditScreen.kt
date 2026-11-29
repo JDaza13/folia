@@ -126,7 +126,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.util.Locale
 import javax.inject.Inject
 
 /** A photo on the editor's strip. [id] is null for a photo not yet saved to the session. */
@@ -793,11 +793,17 @@ private fun SessionTimePicker(current: Long, onDismiss: () -> Unit, onPicked: (L
 private fun Long.toLocal(): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(this), ZoneId.systemDefault())
 private fun LocalDateTime.toMillis(): Long = atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
+/** Short time in the UI language, 12- or 24-hour as the device clock is set (same rule as the time picker). */
 @Composable
 fun timeFormatter(): DateTimeFormatter {
     val locale = LocalConfiguration.current.locales[0]
-    return remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale) }
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    return remember(locale, is24Hour) { timeFormatter(locale, is24Hour) }
 }
+
+/** "20:41" / "8:41 PM" (en), "20:41" / "8:41 p. m." (es): the locale's own pattern for that hour cycle. */
+fun timeFormatter(locale: Locale, is24Hour: Boolean): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hma"), locale)
 
 /** "28 nov 2026, 9:30 a. m." in the UI language. */
 @Composable
