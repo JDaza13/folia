@@ -20,8 +20,12 @@ import java.util.zip.ZipOutputStream
  * an older app made at an older schema version.
  */
 object BackupFiles {
-    /** Few iterations: the manifest carries the count, so restore works the same, only faster. */
-    const val TEST_KDF_ITERATIONS = 1_000
+    /**
+     * Fewer than the app's default, so tests stay fast (the manifest carries the count, so restore
+     * works the same), but no fewer than restore is meant to accept: issue #1's F-03 bounds it to
+     * 100 000–10 000 000.
+     */
+    const val TEST_KDF_ITERATIONS = 100_000
 
     /**
      * A complete backup file. [database] is a SQLCipher database already encrypted with
