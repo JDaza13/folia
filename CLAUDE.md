@@ -88,8 +88,9 @@ AGP upgrade drops it, the run silently uninstalls the app again and wipes its da
 after any AGP bump check that the app is still installed after a run.
 
 CI (`.github/workflows/ci.yml`) runs `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug`
-on pushes to main, on every PR that changes more than `docs/` and Markdown, and weekly on main
-(keeps the Gradle cache from expiring). It doesn't run the instrumented tests; run them locally.
+on pushes to main, on every PR, and weekly on main (keeps the Gradle cache from expiring).
+A PR that only changes `docs/` and Markdown passes the check without building.
+It doesn't run the instrumented tests; run them locally.
 
 Phase 1 was written without being able to compile (no Android SDK where it was authored).
 If something fails to build, fix the code rather than downgrading the architecture, and
