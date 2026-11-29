@@ -1,2 +1,4 @@
 # Shell scripts keep LF line endings on every OS (CRLF breaks bash outside Git Bash).
 *.sh text eol=lf
+# Backups are binary: never convert line endings (golden files must stay byte for byte).
+*.folia binary
