@@ -15,3 +15,6 @@
 # Demo material (client-like portraits, videos) and backup fixtures: never commit.
 /demo/
 *.folia
+# ...except the golden backups the instrumented tests restore (GoldenBackupTest). They hold
+# test data only, made by its generator. Never put real, demo or client-like data there.
+!/app/src/androidTest/assets/backups/*.folia
