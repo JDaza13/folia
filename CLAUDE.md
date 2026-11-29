@@ -76,7 +76,9 @@ Run unit tests with `./gradlew testDebugUnitTest`.
 Room schemas are exported to `app/schemas/` — commit them; write a migration for every
 version bump, plus a case for it in `MigrationTest` (its all-versions test fails if a step is missing).
 Also teach `OlderSchemaRestoreTest` to seed and check the version the bump leaves behind: it restores
-a backup made at every older schema, and fails for a version it can't seed yet.
+a backup made at every older schema, and fails for a version it can't seed yet. Real backups start at
+schema 6 (`.folia` arrived then); its cases for schemas 1–5 are synthetic, kept to run every migration
+through a restore.
 
 Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip, backups from
 older schemas) run on an emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
