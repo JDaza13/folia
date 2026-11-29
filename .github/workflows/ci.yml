@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # GitHub drops caches unused for 7 days, and PR runs only read main's Gradle cache. A
+  # weekly run on main keeps it alive, so the first PR after a quiet week isn't a cold
+  # 4-6 minute build.
+  schedule:
+    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 permissions:
