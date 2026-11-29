@@ -29,6 +29,11 @@ jobs:
       # v5, not v6: v6 moves caching into a proprietary component with separate terms.
       # setup-gradle also validates the wrapper jar.
       - uses: gradle/actions/setup-gradle@v5
+        with:
+          # Saves and restores Gradle's configuration cache, which it only keeps encrypted.
+          # Without the secret (fork PRs, or before it exists) the build still passes; it
+          # just configures from scratch. Make one with: openssl rand -base64 16
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # assembleDebugAndroidTest compiles the instrumented tests; they run on an emulator
       # (./gradlew connectedDebugAndroidTest), not in this job.
