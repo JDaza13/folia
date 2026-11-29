@@ -75,12 +75,15 @@ Open in Android Studio (Ladybug or newer), JDK 17+, `./gradlew assembleDebug`.
 Run unit tests with `./gradlew testDebugUnitTest`.
 Room schemas are exported to `app/schemas/` — commit them; write a migration for every
 version bump, plus a case for it in `MigrationTest` (its all-versions test fails if a step is missing).
+Also teach `OlderSchemaRestoreTest` to seed and check the version the bump leaves behind: it restores
+a backup made at every older schema, and fails for a version it can't seed yet.
 
-Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip) run on an
-emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
+Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip, backups from
+older schemas) run on an emulator: `./gradlew connectedDebugAndroidTest` (with several running, pick one with
 `ANDROID_SERIAL=emulator-5554`). They never touch the app's real data: migrations use their own
 database names, and anything that needs files, keys or `folia.db` runs in a `SandboxContext`
-(`androidTest/.../testing/`), one per simulated device. Write new tests the same way.
+(`androidTest/.../testing/`), one per simulated device (`TestDevice` wires one up like the app).
+Write new tests the same way.
 `gradle.properties` keeps the app installed after the run, so emulator demo data and fixtures survive.
 That setting (`android.injected.androidTest.leaveApksInstalledAfterRun`) isn't public AGP DSL: if an
 AGP upgrade drops it, the run silently uninstalls the app again and wipes its data, including

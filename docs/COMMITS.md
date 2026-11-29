@@ -87,8 +87,8 @@ Each footer token uses `-` instead of spaces (`Co-Authored-By`). The one excepti
 
 - Each commit has one type. If a commit needs two (`fix` and `docs`, say), split it.
 - Tests go in the same commit as the code they check. A `test` commit is only for test-only work.
-- A schema bump goes in one commit with its migration, its exported schema in `app/schemas/`
-  and its `MigrationTest` case.
+- A schema bump goes in one commit with its migration, its exported schema in `app/schemas/`,
+  its `MigrationTest` case and the `OlderSchemaRestoreTest` seed for the version it leaves behind.
 - A new UI string goes in one commit in both languages (`values/` and `values-es/`).
 
 ## Breaking changes
