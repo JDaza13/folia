@@ -81,7 +81,8 @@ schema 6 (`.folia` arrived then); its cases for schemas 1–5 are synthetic, kep
 through a restore.
 Keep a golden backup (a real export, test data only) for the current schema and format in
 `app/src/androidTest/assets/backups/`: every schema or `BackupManifest.FORMAT_VERSION` bump adds the one
-for its new version (`GoldenBackupTest` fails until it does; its KDoc says how to make one). Never
+for its new version (`GoldenBackupTest` fails until it does, and so does the unit test
+`GoldenBackupFileTest` in CI; `GoldenBackupTest`'s KDoc says how to make one). Never
 delete or regenerate an old golden backup: they prove older backups still restore.
 
 Instrumented tests (`app/src/androidTest`: migrations on SQLCipher, backup round trip, backups from
