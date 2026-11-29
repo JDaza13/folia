@@ -95,6 +95,8 @@ If something fails to build, fix the code rather than downgrading the architectu
 keep dependency versions in `gradle/libs.versions.toml`.
 
 ## Workflow
+- Commit messages follow Conventional Commits; types, scopes, footers and what counts as a
+  breaking change are in `docs/COMMITS.md`. PR titles use the same format.
 - Small commits per feature; build (`assembleDebug`) and run unit tests before committing, plus
   the instrumented tests when touching the database, backups or photos.
 - Verify UI changes on an emulator or device (install with `./gradlew installDebug`).
