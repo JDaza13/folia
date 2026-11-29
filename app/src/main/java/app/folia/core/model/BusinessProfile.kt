@@ -10,6 +10,7 @@ data class BusinessProfile(
     val theme: ThemePreset = ThemePreset.TEAL,
     val terminology: Terminology = Terminology.PATIENT,
     val autoLockMinutes: Int = DEFAULT_AUTO_LOCK_MINUTES,
+    val appearance: Appearance = Appearance.SYSTEM,
 ) {
     companion object {
         const val DEFAULT_AUTO_LOCK_MINUTES = 5
@@ -23,6 +24,21 @@ enum class ThemePreset(val id: String) {
 
     companion object {
         fun fromId(id: String?): ThemePreset = entries.firstOrNull { it.id == id } ?: TEAL
+    }
+}
+
+/** Light or dark mode. SYSTEM follows the device setting. Stored by [id]. */
+enum class Appearance(val id: String) {
+    SYSTEM("system"), LIGHT("light"), DARK("dark");
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        SYSTEM -> systemDark
+        LIGHT -> false
+        DARK -> true
+    }
+
+    companion object {
+        fun fromId(id: String?): Appearance = entries.firstOrNull { it.id == id } ?: SYSTEM
     }
 }
 

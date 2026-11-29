@@ -11,7 +11,7 @@ schools); each installation is themed and worded for its business.
 - Employees: add, edit, deactivate (never deleted)
 - Employee picker as the lock screen; everything done afterwards is attributed to that employee
 - Auto-lock after inactivity (configurable) and when the app leaves the foreground
-- Business profile: name, theme preset, terminology (Patients / Clients / Members / Students)
+- Business profile: name, theme preset, light/dark appearance, terminology (Patients / Clients / Members / Students)
 - English and Spanish interface, switchable in the app
 - Screenshots and recent-apps previews blocked; OS backups disabled
 - People: list with search by name or ID (accent-insensitive), new/edit form with required and

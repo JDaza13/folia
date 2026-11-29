@@ -52,6 +52,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import app.folia.R
+import app.folia.core.model.Appearance
 import app.folia.core.model.BusinessProfile
 import app.folia.core.model.Terminology
 import app.folia.core.model.ThemePreset
@@ -97,6 +98,7 @@ class SettingsViewModel @Inject constructor(
     fun setTheme(theme: ThemePreset) = update { it.copy(theme = theme) }
     fun setTerminology(t: Terminology) = update { it.copy(terminology = t) }
     fun setAutoLock(minutes: Int) = update { it.copy(autoLockMinutes = minutes) }
+    fun setAppearance(a: Appearance) = update { it.copy(appearance = a) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -157,6 +159,20 @@ fun SettingsScreen(onBack: () -> Unit, onServices: () -> Unit, vm: SettingsViewM
                         leadingIcon = {
                             Surface(shape = CircleShape, color = preset.brand.primary, modifier = Modifier.size(16.dp)) {}
                         },
+                    )
+                }
+            }
+
+            Setting(stringResource(R.string.settings_appearance)) {
+                listOf(
+                    Appearance.SYSTEM to R.string.appearance_system,
+                    Appearance.LIGHT to R.string.appearance_light,
+                    Appearance.DARK to R.string.appearance_dark,
+                ).forEach { (a, label) ->
+                    FilterChip(
+                        selected = loaded.appearance == a,
+                        onClick = { vm.setAppearance(a) },
+                        label = { Text(stringResource(label)) },
                     )
                 }
             }

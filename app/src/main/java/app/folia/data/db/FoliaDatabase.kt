@@ -18,7 +18,7 @@ import androidx.room.TypeConverters
         SessionServiceEntity::class,
         PhotoEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // v2 adds people, custom_fields and person_field_values (new tables only).
@@ -26,6 +26,8 @@ import androidx.room.TypeConverters
         // v3 adds history entries (then called notes) and photos, and an optional avatar photo for employees and people.
         AutoMigration(from = 2, to = 3),
         // v4 (sessions + service catalog) is a manual migration: see [MIGRATION_3_4].
+        // v5 adds the light/dark appearance to the business profile.
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @TypeConverters(Converters::class)

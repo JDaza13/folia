@@ -49,7 +49,8 @@ Phone layout first; tablets use the same screens with adaptive grids.
 8. **Gallery** — all photos of the person grouped by month, 3-column grid, filter chips by
    service; tapping opens the photo with a bar linking to its session. Later: side-by-side
    Before/After of the same service.
-9. **Settings** — business name, theme preset, terminology, language, auto-lock minutes,
+9. **Settings** — business name, theme preset, appearance (Automatic = follow the device / Light /
+   Dark; every preset has a dark palette), terminology, language, auto-lock minutes,
    **Services** (catalog editor: add, rename, reorder, deactivate — never delete, so old
    sessions keep their label).
 

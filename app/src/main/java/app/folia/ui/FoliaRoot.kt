@@ -30,6 +30,12 @@ import app.folia.ui.people.PersonProfileScreen
 import app.folia.ui.picker.PickerScreen
 import app.folia.ui.settings.SettingsScreen
 import app.folia.ui.theme.FoliaTheme
+import app.folia.core.model.Appearance
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import app.folia.ui.theme.LocalTerms
 import app.folia.ui.theme.resolve
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -78,11 +84,17 @@ fun FoliaRoot(vm: RootViewModel = hiltViewModel()) {
     val profile by vm.profile.collectAsStateWithLifecycle()
     val session by vm.session.collectAsStateWithLifecycle()
 
-    FoliaTheme(preset = profile?.theme ?: ThemePreset.TEAL) {
+    val dark = (profile?.appearance ?: Appearance.SYSTEM).isDark(isSystemInDarkTheme())
+    SystemBarIcons(dark)
+    FoliaTheme(preset = profile?.theme ?: ThemePreset.TEAL, dark = dark) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val loaded = profile ?: return@Box
             val active = session
-            CompositionLocalProvider(LocalTerms provides loaded.terminology.resolve()) {
+            // Text outside a Scaffold/Surface (e.g. the lock screen) takes the theme's ink, not black.
+            CompositionLocalProvider(
+                LocalTerms provides loaded.terminology.resolve(),
+                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+            ) {
                 if (active == null) {
                     LockedGraph()
                 } else {
@@ -151,6 +163,23 @@ private fun UnlockedGraph() {
                     }
                 },
             )
+        }
+    }
+}
+
+/**
+ * Status and navigation bar icons follow the app's appearance (which can differ from the
+ * device's): light icons on the dark theme, dark icons on the light one.
+ */
+@Composable
+private fun SystemBarIcons(dark: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 }

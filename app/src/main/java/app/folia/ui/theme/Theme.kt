@@ -4,8 +4,12 @@ import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -14,8 +18,9 @@ import app.folia.R
 import app.folia.core.model.ThemePreset
 
 /**
- * One business = one look. A preset is a small set of brand colors; everything else in the
- * Material color scheme is derived from them, so adding a preset is a few lines.
+ * One business = one look. A preset is a small set of brand colors, one set for light and one
+ * for dark mode; everything else in the Material color scheme is derived from them, so adding a
+ * preset is a few lines.
  *
  * Later: a custom seed color picked by the business can produce the same [Brand] shape.
  */
@@ -32,6 +37,7 @@ data class Brand(
     val outline: Color = Color(0xFFD5DAE0),
 )
 
+/** The light-mode brand (also used for the preset swatches in Settings). */
 val ThemePreset.brand: Brand
     get() = when (this) {
         ThemePreset.TEAL -> Brand(
@@ -59,6 +65,38 @@ val ThemePreset.brand: Brand
         )
     }
 
+/**
+ * Dark-mode brand: a lighter tone of the same hue for accents, deep containers, and near-black
+ * grounds tinted toward the hue. Text and accents keep at least 4.5:1 contrast.
+ */
+val ThemePreset.darkBrand: Brand
+    get() = when (this) {
+        ThemePreset.TEAL -> Brand(
+            primary = Color(0xFF6ED3C6), onPrimary = Color(0xFF003732),
+            primaryContainer = Color(0xFF1A4A46), onPrimaryContainer = Color(0xFFBDEDE6),
+            ground = Color(0xFF0F1416), surface = Color(0xFF182022),
+            ink = Color(0xFFE2E8EA), muted = Color(0xFFA2AEB2), outline = Color(0xFF33403F),
+        )
+        ThemePreset.ROSE -> Brand(
+            primary = Color(0xFFF2A7BA), onPrimary = Color(0xFF4F1325),
+            primaryContainer = Color(0xFF5A2A37), onPrimaryContainer = Color(0xFFFFD9E1),
+            ground = Color(0xFF161112), surface = Color(0xFF221A1C),
+            ink = Color(0xFFEFE3E5), muted = Color(0xFFB8A7AB), outline = Color(0xFF45373A),
+        )
+        ThemePreset.SLATE -> Brand(
+            primary = Color(0xFFB4C3D8), onPrimary = Color(0xFF1C2838),
+            primaryContainer = Color(0xFF334155), onPrimaryContainer = Color(0xFFDCE4EF),
+            ground = Color(0xFF0F1216), surface = Color(0xFF1A1E24),
+            ink = Color(0xFFE3E7EC), muted = Color(0xFFA3ACB8), outline = Color(0xFF363D47),
+        )
+        ThemePreset.FOREST -> Brand(
+            primary = Color(0xFFA6CF98), onPrimary = Color(0xFF173311),
+            primaryContainer = Color(0xFF2F4A29), onPrimaryContainer = Color(0xFFD5EBCB),
+            ground = Color(0xFF111410), surface = Color(0xFF1B1F19),
+            ink = Color(0xFFE3E8DF), muted = Color(0xFFA7B0A1), outline = Color(0xFF384034),
+        )
+    }
+
 @get:StringRes
 val ThemePreset.labelRes: Int
     get() = when (this) {
@@ -68,7 +106,10 @@ val ThemePreset.labelRes: Int
         ThemePreset.FOREST -> R.string.theme_forest
     }
 
-private fun Brand.toColorScheme(): ColorScheme = lightColorScheme(
+private fun Brand.toColorScheme(dark: Boolean): ColorScheme = (if (dark) ::darkScheme else ::lightScheme)(this)
+
+private fun lightScheme(b: Brand): ColorScheme = with(b) {
+    lightColorScheme(
     primary = primary,
     onPrimary = onPrimary,
     primaryContainer = primaryContainer,
@@ -94,7 +135,41 @@ private fun Brand.toColorScheme(): ColorScheme = lightColorScheme(
     outlineVariant = outline,
     // Snackbar action text sits on the dark inverse surface; keep it on-brand.
     inversePrimary = primaryContainer,
-)
+    )
+}
+
+private fun darkScheme(b: Brand): ColorScheme = with(b) {
+    darkColorScheme(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        secondary = primary,
+        onSecondary = onPrimary,
+        secondaryContainer = primaryContainer,
+        onSecondaryContainer = onPrimaryContainer,
+        tertiary = primary,
+        onTertiary = onPrimary,
+        background = ground,
+        onBackground = ink,
+        surface = ground,
+        onSurface = ink,
+        surfaceVariant = outline,
+        onSurfaceVariant = muted,
+        // Cards sit one step above the ground; dialogs and menus a bit higher.
+        surfaceContainerLowest = surface,
+        surfaceContainerLow = surface,
+        surfaceContainer = surface,
+        surfaceContainerHigh = surface,
+        surfaceContainerHighest = surface,
+        outline = outline,
+        outlineVariant = outline,
+        inverseSurface = ink,
+        inverseOnSurface = ground,
+        // Snackbars are light in dark mode: the action text uses the deep brand tone.
+        inversePrimary = onPrimary,
+    )
+}
 
 private val FoliaTypography = Typography().run {
     copy(
@@ -109,16 +184,25 @@ private val FoliaTypography = Typography().run {
 /** Small caps-style section label used across screens. */
 val SectionLabel = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
 
+/** True while the app is drawn in dark mode (for the few colors outside the scheme). */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 @Composable
-fun FoliaTheme(preset: ThemePreset, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = preset.brand.toColorScheme(),
-        typography = FoliaTypography,
-        content = content,
-    )
+fun FoliaTheme(preset: ThemePreset, dark: Boolean = false, content: @Composable () -> Unit) {
+    val brand = if (dark) preset.darkBrand else preset.brand
+    CompositionLocalProvider(LocalDarkTheme provides dark) {
+        MaterialTheme(
+            colorScheme = brand.toColorScheme(dark),
+            typography = FoliaTypography,
+            content = content,
+        )
+    }
 }
 
-/** Avatar colors for employees (background to foreground), all pass 4.5:1 contrast. */
+/**
+ * Avatar colors (background to foreground), all pass 4.5:1 contrast. The index is what is
+ * stored; dark mode shows the same hue from [AvatarPaletteDark].
+ */
 val AvatarPalette: List<Pair<Color, Color>> = listOf(
     Color(0xFFDCE7F7) to Color(0xFF1E3A66),
     Color(0xFFE0F0EE) to Color(0xFF0B5C56),
@@ -130,4 +214,22 @@ val AvatarPalette: List<Pair<Color, Color>> = listOf(
     Color(0xFFFBEBC9) to Color(0xFF6B4B00),
 )
 
-fun avatarColors(index: Int): Pair<Color, Color> = AvatarPalette[Math.floorMod(index, AvatarPalette.size)]
+/** Deep tones of the same hues for dark mode, light text on top. */
+val AvatarPaletteDark: List<Pair<Color, Color>> = listOf(
+    Color(0xFF233A5C) to Color(0xFFD3E2F8),
+    Color(0xFF1A4A46) to Color(0xFFBDEDE6),
+    Color(0xFF4F3420) to Color(0xFFF5DCC4),
+    Color(0xFF3B2B4F) to Color(0xFFE6D8F5),
+    Color(0xFF52262E) to Color(0xFFF7D3D9),
+    Color(0xFF34401F) to Color(0xFFDDE8C6),
+    Color(0xFF2E353D) to Color(0xFFDCE1E7),
+    Color(0xFF4A3B12) to Color(0xFFF7E2B0),
+)
+
+@Composable
+@ReadOnlyComposable
+fun avatarPalette(): List<Pair<Color, Color>> = if (LocalDarkTheme.current) AvatarPaletteDark else AvatarPalette
+
+@Composable
+@ReadOnlyComposable
+fun avatarColors(index: Int): Pair<Color, Color> = avatarPalette().let { it[Math.floorMod(index, it.size)] }

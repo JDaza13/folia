@@ -76,6 +76,7 @@ import app.folia.ui.common.EmployeeAvatar
 import app.folia.ui.common.SectionHeader
 import app.folia.ui.photos.AvatarEditor
 import app.folia.ui.theme.AvatarPalette
+import app.folia.ui.theme.avatarPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -294,7 +295,7 @@ private fun EmployeeEditor(initial: EmployeeDraft, onSave: (EmployeeDraft) -> Un
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeader(stringResource(R.string.employees_color))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AvatarPalette.forEachIndexed { index, (bg, fg) ->
+                avatarPalette().forEachIndexed { index, (bg, fg) ->
                     val selected = index == color
                     val label = stringResource(R.string.employees_color_option, index + 1)
                     Surface(

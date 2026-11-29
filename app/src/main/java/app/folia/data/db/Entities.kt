@@ -34,6 +34,8 @@ data class BusinessProfileEntity(
     @ColumnInfo(name = "terminology_id") val terminologyId: String = "patient",
     @ColumnInfo(name = "auto_lock_minutes") val autoLockMinutes: Int = 5,
     @ColumnInfo(name = "updated_at") val updatedAt: Long = 0,
+    /** [app.folia.core.model.Appearance] id. */
+    @ColumnInfo(name = "appearance_id", defaultValue = "system") val appearanceId: String = "system",
 ) {
     companion object {
         const val SINGLETON_ID = 1

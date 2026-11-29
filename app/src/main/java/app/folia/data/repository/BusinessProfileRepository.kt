@@ -1,6 +1,7 @@
 package app.folia.data.repository
 
 import app.folia.core.model.BusinessProfile
+import app.folia.core.model.Appearance
 import app.folia.core.model.Terminology
 import app.folia.core.model.ThemePreset
 import app.folia.data.db.BusinessProfileDao
@@ -29,6 +30,7 @@ class BusinessProfileRepository @Inject constructor(
                 themeId = updated.theme.id,
                 terminologyId = updated.terminology.id,
                 autoLockMinutes = updated.autoLockMinutes,
+                appearanceId = updated.appearance.id,
                 updatedAt = System.currentTimeMillis(),
             ),
         )
@@ -41,4 +43,5 @@ private fun BusinessProfileEntity.toModel() = BusinessProfile(
     theme = ThemePreset.fromId(themeId),
     terminology = Terminology.fromId(terminologyId),
     autoLockMinutes = autoLockMinutes,
+    appearance = Appearance.fromId(appearanceId),
 )

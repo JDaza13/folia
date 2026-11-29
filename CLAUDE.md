@@ -31,7 +31,9 @@ model, photo/backup design and security decisions.
 - Auto-lock: inactivity watchdog in `SessionManager` + app-to-background via `ProcessLifecycleOwner`.
   Flows that leave the app on purpose (system photo picker) must wrap in
   `SessionManager.withoutBackgroundLock { }`.
-- Theme: `ThemePreset` → `Brand` → Material color scheme (`ui/theme/Theme.kt`).
+- Theme: `ThemePreset` → `Brand` (light) / `darkBrand` → Material color scheme (`ui/theme/Theme.kt`).
+  Light/dark comes from the business profile's `Appearance`. Don't hard-code colors; the few
+  outside the scheme (allergy chips, avatars) read `LocalDarkTheme`.
 
 ## Roadmap
 1. ✅ Project, encryption, business profile, employees, picker/lock, settings

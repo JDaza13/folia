@@ -120,6 +120,10 @@
     <string name="settings_business_name">Nombre del negocio</string>
     <string name="settings_business_name_hint">Se muestra en la pantalla de bloqueo y en la barra superior</string>
     <string name="settings_theme">Tema</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="appearance_system">Automática</string>
+    <string name="appearance_light">Clara</string>
+    <string name="appearance_dark">Oscura</string>
     <string name="settings_terminology">¿Cómo llamas a las personas que atiendes?</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_autolock">Bloquear tras inactividad</string>

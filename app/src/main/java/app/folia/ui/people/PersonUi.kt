@@ -1,6 +1,7 @@
 package app.folia.ui.people
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,7 @@ import app.folia.core.model.Gender
 import app.folia.core.model.IdTypes
 import app.folia.core.model.Person
 import app.folia.ui.common.InitialsAvatar
+import app.folia.ui.theme.LocalDarkTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -81,6 +83,8 @@ fun relativeDay(epochMillis: Long): String {
     return if (date == LocalDate.now()) stringResource(R.string.date_today) else rememberDateFormatter().format(date)
 }
 
-/** Allergy chips use a fixed warning red across themes (from the mockups). */
-val AllergyChipBackground = Color(0xFFFDECEA)
-val AllergyChipText = Color(0xFF9B1C1C)
+/** Allergy chips use a fixed warning red across themes (from the mockups), toned for dark mode. */
+val AllergyChipBackground: Color
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFF4D1F1C) else Color(0xFFFDECEA)
+val AllergyChipText: Color
+    @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) Color(0xFFFFB4AB) else Color(0xFF9B1C1C)
